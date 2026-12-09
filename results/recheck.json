@@ -1,0 +1,150 @@
+{
+  "active": "v0",
+  "commands": [
+    {
+      "command": "python run.py preflight",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "command": "python run.py prereg verify",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "command": "python run.py check CP0",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "command": "python run.py check CP1",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "command": "python run.py check CP2",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "command": "python run.py check CP3",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "command": "python run.py check CP4",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "command": "python run.py check CP5",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "command": "python run.py check CP6",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "command": "python run.py gate",
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "passed": true
+    },
+    {
+      "command": "python run.py gate",
+      "exit_code": 1,
+      "expected_exit_code": 1,
+      "passed": true
+    },
+    {
+      "command": "python run.py rollback-drill",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "command": "python run.py export-cache",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "command": "python run.py report-tables",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "command": "python run.py submit-check",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "command": "python -m pytest -q --junitxml=results/recheck-test-results.xml",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "command": "python -m pytest -q .work/test_edge_contracts.py --junitxml=results/recheck-edge-results.xml",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "command": "python evaluate.py",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    },
+    {
+      "command": "python evaluate.py --profile full --out results/score_public_full.json",
+      "exit_code": 0,
+      "expected_exit_code": 0,
+      "passed": true
+    }
+  ],
+  "frozen_violations": [],
+  "gate": "REJECT",
+  "hidden_grading": "NOT_AVAILABLE",
+  "implementation_hashes": {
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "analyze.py": "3ba5f91244830eed708251488ce6c89e8f144d33315f5a3ec685d3dd0764ba40",
+    "gate.py": "d341c54ab781d2d808f2b6219231d9b941589b09a77ae47b755c533aa3790bee",
+    "guard.py": "937ec8e6e468e9a74bd5845ebe3920f4b3fcca19a2855398740a0bc2ed7bef6c",
+    "propose.py": "60df86a0f3e8478922655789126ebe581c7c6983db5a41cb097a31413d47720e",
+    "registry.py": "3350ff8f13ddc2ef4c46e14f673e68ddacd0add46d7e229eb000ee81c76aba0a"
+  },
+  "mode": "mock",
+  "protected_evidence_unchanged": true,
+  "public_core_points": 85,
+  "public_full_points": 85,
+  "python": "3.12.16",
+  "r10_official_score": "PENDING_HUMAN_REVIEW",
+  "scope": "public rubric and all guide checkpoints in isolated workspace",
+  "status": "PASSED",
+  "tests": {
+    "additional_edges": {
+      "failed": 0,
+      "passed": 19,
+      "skipped": 0
+    },
+    "repository": {
+      "failed": 0,
+      "passed": 74,
+      "skipped": 0
+    }
+  }
+}

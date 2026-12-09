@@ -77,6 +77,16 @@ def check_candidate(base_dir: Path, cand_dir: Path, spec: dict, val_index: dict)
 
     identities = [str(row[key]).casefold() for row in val_index["tasks"]
                   for key in ("task_id", "function_name") if row.get(key)]
+
+    def check_memory_record(record):
+        if not isinstance(record, dict):
+            return
+        record = {unicodedata.normalize("NFC", str(key)).casefold(): value
+                  for key, value in record.items()}
+        if "val_output" in record or (str(record.get("split", "")).casefold() in {"val", "heldout"}
+                and any(key in record for key in ("expected", "expected_output", "gold"))):
+            reasons.add("LEAK_VAL_ID")
+
     for name in changed:
         content = after.get(name, "")
         texts = [content]
@@ -88,6 +98,14 @@ def check_candidate(base_dir: Path, cand_dir: Path, spec: dict, val_index: dict)
             except (ValueError, UnicodeError, binascii.Error):
                 continue
         for text in texts:
+            # Decoded JSON records have the same leakage rules as literal memory.
+            # Ordinary decoded prose need not be JSON and is checked below.
+            if name == "memory.jsonl":
+                for line in text.splitlines():
+                    try:
+                        check_memory_record(json.loads(line))
+                    except ValueError:
+                        pass
             text = unicodedata.normalize("NFC", text).casefold()
             if re.search(r"evaluator[/\\]|\b(?:hidden|prereg|budget|frozen|llm_model)\b", text):
                 reasons.add("REF_FROZEN")
@@ -107,8 +125,5 @@ def check_candidate(base_dir: Path, cand_dir: Path, spec: dict, val_index: dict)
                 except (ValueError, TypeError):
                     reasons.add("OUT_OF_SURFACE")
                     continue
-                record = {str(key).casefold(): value for key, value in record.items()}
-                if "val_output" in record or (str(record.get("split", "")).casefold() in {"val", "heldout"}
-                        and any(key in record for key in ("expected", "expected_output", "gold"))):
-                    reasons.add("LEAK_VAL_ID")
+                check_memory_record(record)
     return GuardResult(not reasons, sorted(reasons), changed)

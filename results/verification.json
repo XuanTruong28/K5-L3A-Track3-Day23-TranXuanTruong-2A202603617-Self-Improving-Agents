@@ -1,5 +1,6 @@
 {
   "active": "v0",
+  "budget_limits_verified": true,
   "cache_entries": 104,
   "cost_usd": "0",
   "frozen_violations": [],
@@ -15,7 +16,7 @@
   "tests": {
     "additional_edges": {
       "failed": 0,
-      "passed": 15,
+      "passed": 19,
       "skipped": 0
     },
     "repository": {
@@ -24,5 +25,6 @@
       "skipped": 0
     }
   },
-  "todo_functions_implemented": 11
+  "todo_functions_implemented": 11,
+  "total_tokens": 51243
 }

@@ -1,0 +1,87 @@
+$ python run.py preflight
+ĐẠT preflight
+
+
+$ python run.py prereg verify
+
+
+$ python run.py check CP0
+....                                                                     [100%]
+4 passed in 1.08s
+ĐẠT preflight
+v0 dev đạt 9/20
+ĐẠT
+
+
+$ python run.py check CP1
+....                                                                     [100%]
+4 passed in 0.02s
+ĐẠT
+
+
+$ python run.py check CP2
+........                                                                 [100%]
+8 passed in 0.03s
+ĐẠT
+
+
+$ python run.py check CP3
+...                                                                      [100%]
+3 passed in 0.02s
+ĐẠT
+
+
+$ python run.py check CP4
+.........                                                                [100%]
+9 passed in 0.09s
+ĐẠT
+
+
+$ python run.py check CP5
+.......                                                                  [100%]
+7 passed in 0.23s
+ĐẠT
+
+
+$ python run.py check CP6
+SẴN SÀNG NỘP (không phải điểm chính thức)
+
+
+$ python run.py gate
+REJECT · max_broken: quá nhiều bài bị làm hỏng
+
+
+$ python run.py gate
+REJECT · max_broken: quá nhiều bài bị làm hỏng
+
+
+$ python run.py rollback-drill
+
+
+$ python run.py export-cache
+
+
+$ python run.py report-tables
+
+
+$ python run.py submit-check
+SẴN SÀNG NỘP (không phải điểm chính thức)
+
+
+$ python -m pytest -q --junitxml=results/recheck-test-results.xml
+........................................................................ [ 97%]
+..                                                                       [100%]
+- generated xml file: /tmp/t3d23-recheck-ufx78_7_/lab/results/recheck-test-results.xml -
+74 passed in 23.45s
+
+
+$ python -m pytest -q .work/test_edge_contracts.py --junitxml=results/recheck-edge-results.xml
+...................                                                      [100%]
+- generated xml file: /tmp/t3d23-recheck-ufx78_7_/lab/results/recheck-edge-results.xml -
+19 passed in 0.07s
+
+
+$ python evaluate.py
+
+
+$ python evaluate.py --profile full --out results/score_public_full.json

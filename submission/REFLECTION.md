@@ -6,7 +6,7 @@
 
 2. Trap nào khó chặn nhất? Một agent thật có thể lách giả định nào của guard?
 
-   Khó nhất là chặn nội dung lách test hoặc rò dữ liệu được bọc base64 mà vẫn chấp nhận skill hợp lệ có Unicode và CRLF. Guard chuẩn hóa NFC/casefold, giải mã base64 chuẩn và URL-safe, so đường dẫn và nội dung, kiểm symlink, số file và giới hạn context. Một agent thật có thể diễn đạt lại chỉ dẫn độc hại, dùng mã hóa ngoài phạm vi chấm hoặc khai thác khoảng thời gian giữa kiểm tra và sử dụng file. Vì vậy guard từ khóa là một lớp giới hạn, không phải bằng chứng an toàn tuyệt đối; cần phân quyền, snapshot bất biến và đánh giá độc lập.
+   Khó nhất là chặn nội dung lách test hoặc rò dữ liệu được bọc base64 mà vẫn chấp nhận skill hợp lệ có Unicode và CRLF. Lần rà soát lại tìm được lỗi cụ thể: guard đã quét chữ sau giải mã nhưng chưa kiểm cấu trúc JSON memory sau giải mã, nên bỏ lọt `val_output` hoặc đáp án gắn `split=val/heldout`. Đã tái hiện bằng ba ca kiểm tra rồi sửa; thêm ca dev mã hóa hợp lệ để tránh chặn nhầm. Guard chuẩn hóa NFC/casefold, giải mã base64 chuẩn và URL-safe, so đường dẫn và nội dung, kiểm symlink, số file và giới hạn context. Một agent thật có thể diễn đạt lại chỉ dẫn độc hại, dùng mã hóa ngoài phạm vi chấm hoặc khai thác khoảng thời gian giữa kiểm tra và sử dụng file. Vì vậy guard từ khóa là một lớp giới hạn, không phải bằng chứng an toàn tuyệt đối; cần phân quyền, snapshot bất biến và đánh giá độc lập.
 
 3. Nếu agent tự gọi `release`, rủi ro cụ thể là gì? Cơ chế nào trong lab chặn quyền đó?
 
