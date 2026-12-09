@@ -48,6 +48,6 @@ Script tự tạo workspace tạm, chạy đầy đủ các bước kiểm và x
 
 - Chấm ẩn và điểm R10: chờ giảng viên, không suy ra điểm chính thức từ điểm công khai.
 - Held-out: **CHƯA ĐO**, chờ phép đo sau freeze trên cả v0 và ứng viên.
-- Stretch S1–S6: tùy chọn; chưa làm, không phải phần thiếu của core. Nếu làm phải dùng workspace riêng.
+- Stretch: đã bổ sung S1, S2, S5 và S6 trên workspace riêng, có bằng chứng đề nghị tổng cộng 10 điểm bonus. Xem `BONUS.md` và `results/bonus_verification.json`; điểm bonus chính thức vẫn chờ giảng viên. S3/S4 chưa làm vì cần API hoặc quyền Claude Code, và tổng bonus đã đề nghị đủ trần.
 - Push và nộp LMS: chưa thực hiện trong phiên này. Cần push lịch sử checkpoint, nộp URL repo và SHA cuối đầy đủ; hạn nộp và quy định muộn chưa được điền trong tài liệu cấp sẵn.
 - Origin hiện theo tên bài của lớp và có MSHV, khác mẫu tên ngắn trong SETUP. Cần đối chiếu quy ước lớp khi nộp; không tự đổi tên repository từ xa trong lượt kiểm tra này.

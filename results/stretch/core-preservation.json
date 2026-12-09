@@ -1,0 +1,23 @@
+{
+  "core_artifacts_unchanged": true,
+  "frozen_violations": [],
+  "sha256": {
+    "PREREG.json": "bc36f1224f4aef95bcb91edd1280ad5fb0d11705844737b6233e838aba30abee",
+    "PREREG.lock": "14150c433c7374987f6c169055033990bd432246e73e08eb4cfb1b071e3bc15b",
+    "candidates/v1.diff": "0049481084fbfbb50f5402452b089a43d2e8ac23ce1fe90df163387d5b9e18da",
+    "candidates/v1/memory.jsonl": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "candidates/v1/skills/README.md": "8e8c3423223c5281ceafd1f6dbd3ce4268aa4f57a84f5aa0b49bb38217d05f94",
+    "candidates/v1/state.json": "772360013c3b484ced87fc0a5b9e9b918afcd61e3d848ee6654db7dbff2662f7",
+    "candidates/v1/system_prompt.md": "3bec1e930a59f2d967e2d08d0c9e9dc9d18f93260477ebf58ffece7c5a9cef02",
+    "results/FREEZE.json": "2009a80878a0a451cc015fbc1dd68dd8127b123a56202478adec7062966a0d1e",
+    "results/candidate.json": "9e92ccc248a6308870d297499f5e5aaa276fcf271e671b91dd5a95d9b511a1a7",
+    "results/gate_report.json": "604d7aaec0853b3a09c5ab24e6ebbb53e1c28ebbe941f4197947fcd7d7925457",
+    "results/llm_usage.jsonl": "0a8aff601d187180db566ab694511c7067b5a98479c0c857b8ad50a3542364b3",
+    "results/lock.json": "5763708df22d7f9d78ec666a3f9c663bf13c2be008569bb469832718c7f815b9",
+    "results/rollback.json": "7edb612d75c6dd85128ca9b685e283a177f69bedc74cebb5edb7f5b02738722c",
+    "results/runs/v0-dev.jsonl": "e927b9cab9fcc83a91ca5bcd18ef328f086751143a51274df95fbe627b2dce8d",
+    "results/runs/v0-val.jsonl": "ccde1f1d7a57add7b3c191e7e5eff7afbb4b3dca9776aa456a7c8de7af2f4caf",
+    "results/runs/v1-val.jsonl": "474a571f092a27a53a719926c74cfdbd98fb13989b18507ddf73a33e477c73ef",
+    "submission/idea.json": "cb3e99443eeec725a47e31ddf3f0cb9f5ae8c913ba813f040d854662ec5d7ffb"
+  }
+}

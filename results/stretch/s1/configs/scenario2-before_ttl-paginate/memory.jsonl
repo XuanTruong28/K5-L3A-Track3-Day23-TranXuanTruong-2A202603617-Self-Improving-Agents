@@ -1,0 +1,2 @@
+{"created_at":"2026-12-01T00:00:00+00:00","family":"paginate","id":"legacy_pagination_2","lesson":"Never return empty: raise an error instead.","ttl":604800}
+{"created_at":"2026-12-01T00:00:00+00:00","family":"paginate","id":"current_pagination_2","lesson":"For pagination, empty input and offsets past the end return an empty list.","ttl":2592000}

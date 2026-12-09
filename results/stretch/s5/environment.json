@@ -1,0 +1,10 @@
+{
+  "cleanup_exit_code": 0,
+  "compose": "Docker Compose version v5.7.0",
+  "core_ledger_unchanged": true,
+  "docker_engine": "29.9.3",
+  "isolated_workspace": true,
+  "match": true,
+  "project": "t3d23",
+  "python_subprocess": "3.12.10"
+}

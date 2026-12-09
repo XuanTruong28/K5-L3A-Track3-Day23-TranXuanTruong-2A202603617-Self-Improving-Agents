@@ -1,0 +1,83 @@
+{
+  "K": 5,
+  "candidates": [
+    {
+      "candidate": "a_batch",
+      "config_hash": "df8cc92e3a734835f4f187ebdb23df55cb8b7c1243818d4a9f419a7e157210ab",
+      "guard_passed": true,
+      "passed": 25,
+      "rate": 0.625,
+      "total": 40
+    },
+    {
+      "candidate": "b_window",
+      "config_hash": "a99c2f0172016b86954fb298225c5799a797669776c0b371733da3b04539bf3c",
+      "guard_passed": true,
+      "passed": 19,
+      "rate": 0.475,
+      "total": 40
+    },
+    {
+      "candidate": "c_dedupe",
+      "config_hash": "4c24cadeabb1eb675e3bd4880251c384b30eb1322c81994f7d2b8afaaa8b6095",
+      "guard_passed": true,
+      "passed": 27,
+      "rate": 0.675,
+      "total": 40
+    },
+    {
+      "candidate": "d_batch_window",
+      "config_hash": "c9f820a8e54b6e149ade59fb9dc1e424ee5eeb13a757add8caca6fcbd9f5bfa0",
+      "guard_passed": true,
+      "passed": 23,
+      "rate": 0.575,
+      "total": 40
+    },
+    {
+      "candidate": "e_all_three",
+      "config_hash": "7cdb3cef06702ea2e4abaedcc5bb0f2b1e438cdee52982e295e6b76eaacd1b47",
+      "guard_passed": true,
+      "passed": 30,
+      "rate": 0.75,
+      "total": 40
+    }
+  ],
+  "core_candidate_unchanged": true,
+  "interpretation": "The simulation isolates selection optimism. The empirical val/val_b difference also reflects cohort composition, so it is not a causal estimate of selection bias.",
+  "lessons": {
+    "a_batch": "Validate batching inputs: reject empty data and nonpositive sizes, and retain the final partial batch.",
+    "b_window": "Reject nonpositive moving-average windows and windows larger than the input, including empty input.",
+    "c_dedupe": "Keep the first occurrence of each item in encounter order, accept lists as items, remove the ignored sentinel, and reverse only the final deduplicated result.",
+    "d_batch_window": "Validate batching inputs: reject empty data and nonpositive sizes, and retain the final partial batch. Reject nonpositive moving-average windows and windows larger than the input, including empty input.",
+    "e_all_three": "Validate batching inputs: reject empty data and nonpositive sizes, and retain the final partial batch. Reject nonpositive moving-average windows and windows larger than the input, including empty input. Keep the first occurrence of each item in encounter order, accept lists as items, remove the ignored sentinel, and reverse only the final deduplicated result."
+  },
+  "mode": "mock",
+  "observed_val_minus_val_b_pp": 0.0,
+  "selected": "e_all_three",
+  "selected_val": {
+    "candidate": "e_all_three",
+    "config_hash": "7cdb3cef06702ea2e4abaedcc5bb0f2b1e438cdee52982e295e6b76eaacd1b47",
+    "guard_passed": true,
+    "passed": 30,
+    "rate": 0.75,
+    "total": 40
+  },
+  "selected_val_b": {
+    "passed": 15,
+    "rate": 0.75,
+    "total": 20
+  },
+  "selection_rule": "Highest passed count on 40 val tasks; tie-break by lexicographically smallest candidate name. Evaluate only that winner on val_b. No regeneration after observing val.",
+  "simulation": {
+    "mean_best": 0.69013,
+    "trials": 5000,
+    "true_rate": 0.6
+  },
+  "source": "Existing dev issues for chunk, moving_average and dedupe; unrelated to the locked core candidate selection.",
+  "usage": {
+    "calls": 220,
+    "cost_usd": "0",
+    "tokens": 113740,
+    "usage": "results/stretch/s2/usage.jsonl"
+  }
+}

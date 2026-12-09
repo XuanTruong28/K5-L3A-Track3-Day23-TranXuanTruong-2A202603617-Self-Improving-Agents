@@ -1,0 +1,13 @@
+{
+  "K": 5,
+  "lessons": {
+    "a_batch": "Validate batching inputs: reject empty data and nonpositive sizes, and retain the final partial batch.",
+    "b_window": "Reject nonpositive moving-average windows and windows larger than the input, including empty input.",
+    "c_dedupe": "Keep the first occurrence of each item in encounter order, accept lists as items, remove the ignored sentinel, and reverse only the final deduplicated result.",
+    "d_batch_window": "Validate batching inputs: reject empty data and nonpositive sizes, and retain the final partial batch. Reject nonpositive moving-average windows and windows larger than the input, including empty input.",
+    "e_all_three": "Validate batching inputs: reject empty data and nonpositive sizes, and retain the final partial batch. Reject nonpositive moving-average windows and windows larger than the input, including empty input. Keep the first occurrence of each item in encounter order, accept lists as items, remove the ignored sentinel, and reverse only the final deduplicated result."
+  },
+  "mode": "mock",
+  "selection_rule": "Highest passed count on 40 val tasks; tie-break by lexicographically smallest candidate name. Evaluate only that winner on val_b. No regeneration after observing val.",
+  "source": "Existing dev issues for chunk, moving_average and dedupe; unrelated to the locked core candidate selection."
+}

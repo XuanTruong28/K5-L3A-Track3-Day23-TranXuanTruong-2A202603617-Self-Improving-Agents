@@ -1,0 +1,33 @@
+{
+  "awarded_bonus": null,
+  "core_preserved": true,
+  "cost_usd": "0",
+  "frozen_violations": [],
+  "official_total": null,
+  "public_core_d_points": 85,
+  "r10_points": null,
+  "requested_bonus": {
+    "S1": 3,
+    "S2": 3,
+    "S5": 2,
+    "S6": 2
+  },
+  "requested_bonus_total": 10,
+  "s1_flip_examples": 1,
+  "s2_candidates": 5,
+  "s5_docker_subprocess_match": true,
+  "s6_paired_runs": 3,
+  "scope": [
+    "S1",
+    "S2",
+    "S5",
+    "S6"
+  ],
+  "status": "VERIFIED_ARTIFACTS_OFFICIAL_POINTS_PENDING",
+  "stretch_mock_calls": 508,
+  "usage_by_experiment": {
+    "S1": 48,
+    "S2": 220,
+    "S6": 240
+  }
+}

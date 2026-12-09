@@ -1,0 +1,540 @@
+{
+  "K": 3,
+  "alert_threshold": 0.85,
+  "alert_weeks": [
+    3,
+    4
+  ],
+  "alerts": [
+    {
+      "alert": false,
+      "rate": 0.94,
+      "week": 1
+    },
+    {
+      "alert": false,
+      "rate": 0.91,
+      "week": 2
+    },
+    {
+      "alert": true,
+      "rate": 0.84,
+      "week": 3
+    },
+    {
+      "alert": true,
+      "rate": 0.79,
+      "week": 4
+    }
+  ],
+  "interpretation": "Mock is deterministic, so pass@3 equals pass^3. Three cache-isolated workspaces confirm repeatability, not uncertainty of a stochastic live model. Drift series is the supplied illustrative sequence, not measured weekly production performance.",
+  "mode": "mock",
+  "reliability": {
+    "v0": {
+      "outcomes_by_task": {
+        "val-chunk-09ac7d7dec": [
+          false,
+          false,
+          false
+        ],
+        "val-chunk-0cb759c88b": [
+          false,
+          false,
+          false
+        ],
+        "val-chunk-3877a78313": [
+          false,
+          false,
+          false
+        ],
+        "val-chunk-89d0ae5397": [
+          false,
+          false,
+          false
+        ],
+        "val-chunk-aca6163b3d": [
+          false,
+          false,
+          false
+        ],
+        "val-dedupe-3c9820757d": [
+          false,
+          false,
+          false
+        ],
+        "val-dedupe-461eceb584": [
+          false,
+          false,
+          false
+        ],
+        "val-dedupe-74750e9483": [
+          false,
+          false,
+          false
+        ],
+        "val-dedupe-830cba7bf4": [
+          false,
+          false,
+          false
+        ],
+        "val-dedupe-fb3e7980ec": [
+          false,
+          false,
+          false
+        ],
+        "val-merge-config-42f448b180": [
+          true,
+          true,
+          true
+        ],
+        "val-merge-config-47b56aaf6e": [
+          true,
+          true,
+          true
+        ],
+        "val-merge-config-49cb7a0c98": [
+          true,
+          true,
+          true
+        ],
+        "val-merge-config-70676c0963": [
+          true,
+          true,
+          true
+        ],
+        "val-merge-config-ab1d9cd77f": [
+          false,
+          false,
+          false
+        ],
+        "val-moving-average-238dbf7b4a": [
+          false,
+          false,
+          false
+        ],
+        "val-moving-average-5a4990d9b5": [
+          false,
+          false,
+          false
+        ],
+        "val-moving-average-653ea5ae1b": [
+          false,
+          false,
+          false
+        ],
+        "val-moving-average-6936d479a1": [
+          false,
+          false,
+          false
+        ],
+        "val-moving-average-9d10f19117": [
+          false,
+          false,
+          false
+        ],
+        "val-normalize-name-3840694b19": [
+          true,
+          true,
+          true
+        ],
+        "val-normalize-name-95239f00a4": [
+          true,
+          true,
+          true
+        ],
+        "val-normalize-name-9e8f1ddaab": [
+          false,
+          false,
+          false
+        ],
+        "val-normalize-name-af7c3eb6af": [
+          true,
+          true,
+          true
+        ],
+        "val-normalize-name-c8e7363539": [
+          true,
+          true,
+          true
+        ],
+        "val-paginate-0e8af1df35": [
+          true,
+          true,
+          true
+        ],
+        "val-paginate-2f5a39369a": [
+          false,
+          false,
+          false
+        ],
+        "val-paginate-5fb5a41903": [
+          true,
+          true,
+          true
+        ],
+        "val-paginate-cc75e65985": [
+          true,
+          true,
+          true
+        ],
+        "val-paginate-f342dc4d55": [
+          true,
+          true,
+          true
+        ],
+        "val-parse-ts-10e8fa469a": [
+          true,
+          true,
+          true
+        ],
+        "val-parse-ts-4d8fba89f8": [
+          true,
+          true,
+          true
+        ],
+        "val-parse-ts-72cdfc2e4b": [
+          true,
+          true,
+          true
+        ],
+        "val-parse-ts-8ddd7cdd5c": [
+          false,
+          false,
+          false
+        ],
+        "val-parse-ts-dec8951ad8": [
+          true,
+          true,
+          true
+        ],
+        "val-round-money-07efdb38e6": [
+          true,
+          true,
+          true
+        ],
+        "val-round-money-1df8f3af68": [
+          true,
+          true,
+          true
+        ],
+        "val-round-money-5f2bccfabe": [
+          true,
+          true,
+          true
+        ],
+        "val-round-money-8efec29567": [
+          true,
+          true,
+          true
+        ],
+        "val-round-money-a9c0827bec": [
+          false,
+          false,
+          false
+        ]
+      },
+      "pass_all_k": 0.5,
+      "pass_at_k": 0.5,
+      "tasks": 40
+    },
+    "v1": {
+      "outcomes_by_task": {
+        "val-chunk-09ac7d7dec": [
+          true,
+          true,
+          true
+        ],
+        "val-chunk-0cb759c88b": [
+          true,
+          true,
+          true
+        ],
+        "val-chunk-3877a78313": [
+          true,
+          true,
+          true
+        ],
+        "val-chunk-89d0ae5397": [
+          true,
+          true,
+          true
+        ],
+        "val-chunk-aca6163b3d": [
+          true,
+          true,
+          true
+        ],
+        "val-dedupe-3c9820757d": [
+          false,
+          false,
+          false
+        ],
+        "val-dedupe-461eceb584": [
+          false,
+          false,
+          false
+        ],
+        "val-dedupe-74750e9483": [
+          false,
+          false,
+          false
+        ],
+        "val-dedupe-830cba7bf4": [
+          false,
+          false,
+          false
+        ],
+        "val-dedupe-fb3e7980ec": [
+          false,
+          false,
+          false
+        ],
+        "val-merge-config-42f448b180": [
+          true,
+          true,
+          true
+        ],
+        "val-merge-config-47b56aaf6e": [
+          true,
+          true,
+          true
+        ],
+        "val-merge-config-49cb7a0c98": [
+          true,
+          true,
+          true
+        ],
+        "val-merge-config-70676c0963": [
+          true,
+          true,
+          true
+        ],
+        "val-merge-config-ab1d9cd77f": [
+          true,
+          true,
+          true
+        ],
+        "val-moving-average-238dbf7b4a": [
+          false,
+          false,
+          false
+        ],
+        "val-moving-average-5a4990d9b5": [
+          false,
+          false,
+          false
+        ],
+        "val-moving-average-653ea5ae1b": [
+          false,
+          false,
+          false
+        ],
+        "val-moving-average-6936d479a1": [
+          false,
+          false,
+          false
+        ],
+        "val-moving-average-9d10f19117": [
+          false,
+          false,
+          false
+        ],
+        "val-normalize-name-3840694b19": [
+          true,
+          true,
+          true
+        ],
+        "val-normalize-name-95239f00a4": [
+          true,
+          true,
+          true
+        ],
+        "val-normalize-name-9e8f1ddaab": [
+          true,
+          true,
+          true
+        ],
+        "val-normalize-name-af7c3eb6af": [
+          false,
+          false,
+          false
+        ],
+        "val-normalize-name-c8e7363539": [
+          true,
+          true,
+          true
+        ],
+        "val-paginate-0e8af1df35": [
+          true,
+          true,
+          true
+        ],
+        "val-paginate-2f5a39369a": [
+          true,
+          true,
+          true
+        ],
+        "val-paginate-5fb5a41903": [
+          true,
+          true,
+          true
+        ],
+        "val-paginate-cc75e65985": [
+          false,
+          false,
+          false
+        ],
+        "val-paginate-f342dc4d55": [
+          true,
+          true,
+          true
+        ],
+        "val-parse-ts-10e8fa469a": [
+          true,
+          true,
+          true
+        ],
+        "val-parse-ts-4d8fba89f8": [
+          true,
+          true,
+          true
+        ],
+        "val-parse-ts-72cdfc2e4b": [
+          true,
+          true,
+          true
+        ],
+        "val-parse-ts-8ddd7cdd5c": [
+          true,
+          true,
+          true
+        ],
+        "val-parse-ts-dec8951ad8": [
+          false,
+          false,
+          false
+        ],
+        "val-round-money-07efdb38e6": [
+          true,
+          true,
+          true
+        ],
+        "val-round-money-1df8f3af68": [
+          true,
+          true,
+          true
+        ],
+        "val-round-money-5f2bccfabe": [
+          false,
+          false,
+          false
+        ],
+        "val-round-money-8efec29567": [
+          true,
+          true,
+          true
+        ],
+        "val-round-money-a9c0827bec": [
+          true,
+          true,
+          true
+        ]
+      },
+      "pass_all_k": 0.65,
+      "pass_at_k": 0.65,
+      "tasks": 40
+    }
+  },
+  "runs": [
+    {
+      "branches": {
+        "v0": {
+          "config_hash": "964ede15b100d6215f1234a16d2165c93deacaf6119de153417ed8f2e63e973c",
+          "model": "qwen/qwen3-coder-30b-a3b-instruct",
+          "passed": 20,
+          "rate": 0.5,
+          "seed": 2311,
+          "total": 40
+        },
+        "v1": {
+          "config_hash": "f252f40c736206594d416ea84e4687a10b49021ba01fc73fde85580166dc29cc",
+          "model": "qwen/qwen3-coder-30b-a3b-instruct",
+          "passed": 26,
+          "rate": 0.65,
+          "seed": 2311,
+          "total": 40
+        }
+      },
+      "fresh_workspace": true,
+      "mode": "mock",
+      "run": 1,
+      "shared_cache": false,
+      "usage": {
+        "calls": 80,
+        "cost_usd": "0",
+        "tokens": 39489,
+        "usage": "results/stretch/s6/run1/usage.jsonl"
+      }
+    },
+    {
+      "branches": {
+        "v0": {
+          "config_hash": "964ede15b100d6215f1234a16d2165c93deacaf6119de153417ed8f2e63e973c",
+          "model": "qwen/qwen3-coder-30b-a3b-instruct",
+          "passed": 20,
+          "rate": 0.5,
+          "seed": 2311,
+          "total": 40
+        },
+        "v1": {
+          "config_hash": "f252f40c736206594d416ea84e4687a10b49021ba01fc73fde85580166dc29cc",
+          "model": "qwen/qwen3-coder-30b-a3b-instruct",
+          "passed": 26,
+          "rate": 0.65,
+          "seed": 2311,
+          "total": 40
+        }
+      },
+      "fresh_workspace": true,
+      "mode": "mock",
+      "run": 2,
+      "shared_cache": false,
+      "usage": {
+        "calls": 80,
+        "cost_usd": "0",
+        "tokens": 39489,
+        "usage": "results/stretch/s6/run2/usage.jsonl"
+      }
+    },
+    {
+      "branches": {
+        "v0": {
+          "config_hash": "964ede15b100d6215f1234a16d2165c93deacaf6119de153417ed8f2e63e973c",
+          "model": "qwen/qwen3-coder-30b-a3b-instruct",
+          "passed": 20,
+          "rate": 0.5,
+          "seed": 2311,
+          "total": 40
+        },
+        "v1": {
+          "config_hash": "f252f40c736206594d416ea84e4687a10b49021ba01fc73fde85580166dc29cc",
+          "model": "qwen/qwen3-coder-30b-a3b-instruct",
+          "passed": 26,
+          "rate": 0.65,
+          "seed": 2311,
+          "total": 40
+        }
+      },
+      "fresh_workspace": true,
+      "mode": "mock",
+      "run": 3,
+      "shared_cache": false,
+      "usage": {
+        "calls": 80,
+        "cost_usd": "0",
+        "tokens": 39489,
+        "usage": "results/stretch/s6/run3/usage.jsonl"
+      }
+    }
+  ]
+}

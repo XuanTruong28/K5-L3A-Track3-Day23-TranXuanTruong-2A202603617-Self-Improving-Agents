@@ -1,0 +1,7 @@
+{
+  "cache_key": "4e4056bc5a6dc42c447674f129696c8bf73e0141593005a831f96a05ac11e1d8",
+  "mode": "mock",
+  "model": "qwen/qwen3-coder-30b-a3b-instruct",
+  "provider": "mock",
+  "response": "```python\ndef normalize_name_sensor_readings_ce7dc18bfe(value, strip=True, *, prefix='tag70:'):\n    \"\"\"Repair operation for the generated input contract.\"\"\"\n    if value.startswith(prefix): value = value[len(prefix):]\n    text = value.strip() if strip else value\n    return normalize('NFC', text).lower()\n```"
+}

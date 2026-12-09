@@ -1,0 +1,146 @@
+"""Verify actual stretch traces, decisions, isolation and scoring evidence."""
+from datetime import datetime, timedelta
+import json
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from harness.contracts import file_hash, frozen_violations, read_json, read_jsonl, tree_hash, validate_usage, write_json
+from harness.llm_client import cache_key
+from starter.guard import check_candidate
+from tools.lock import val_index
+from run import calculate_gate
+
+OUT = ROOT / "results/stretch"
+assert not frozen_violations()
+preserved = read_json(OUT / "core-preservation.json")
+assert all(file_hash(ROOT / path) == value for path, value in preserved["sha256"].items())
+core_lock = read_json(ROOT / "results/lock.json")
+prereg = read_json(ROOT / "PREREG.json")
+index = read_json(ROOT / "tasks/index.json")["tasks"]
+
+
+def check_trace(path, split, expected_hash=None):
+    rows = read_jsonl(path)
+    expected = {row["task_id"] for row in index if row["split"] == split}
+    assert len(rows) == len(expected) and {row["task_id"] for row in rows} == expected
+    assert all(row["split"] == split and row["mode"] == "mock" for row in rows)
+    if expected_hash:
+        assert all(row["config_hash"] == expected_hash for row in rows)
+    return rows
+
+
+def verify_usage(destination, traces):
+    ledger = read_jsonl(destination / "usage.jsonl")
+    assert all(validate_usage(row) and row["mode"] == "mock" and not row["cache_hit"]
+               and float(row["cost_usd"]) == 0 for row in ledger)
+    calls = {row["call_id"]: row for row in ledger}
+    assert len(calls) == len(ledger)
+    referenced = set()
+    for trace in traces:
+        ids = trace["usage"]["call_ids"]
+        assert len(ids) == len(set(ids))
+        referenced.update(ids)
+        for key in ("prompt_tokens", "completion_tokens"):
+            assert sum(calls[call][key] for call in ids) == trace["usage"][key]
+        assert all(calls[call]["run_id"] == trace["run_id"] for call in ids)
+    assert referenced == set(calls)
+    for row in ledger:
+        entry = read_json(destination / "llm_cache" / (row["cache_key"] + ".json"))
+        assert entry["cache_key"] == row["cache_key"] and entry["mode"] == "mock"
+    return len(ledger)
+
+
+s2 = read_json(ROOT / "results/s2_search.json")
+assert s2["K"] == len(s2["candidates"]) == 5
+traces = []
+for candidate in s2["candidates"]:
+    name = candidate["candidate"]
+    config = OUT / "s2/candidates" / name
+    assert tree_hash(config) == candidate["config_hash"]
+    assert check_candidate(ROOT / "versions/v0", config, read_json(ROOT / "MUTABLE.json"), val_index()).ok
+    rows = check_trace(OUT / "s2" / (name + "-val.jsonl"), "val", candidate["config_hash"])
+    assert candidate["passed"] == sum(row["passed"] for row in rows)
+    traces.extend(rows)
+winner = min(s2["candidates"], key=lambda row: (-row["passed"], row["candidate"]))
+assert s2["selected"] == winner["candidate"]
+held = check_trace(OUT / "s2/winner-val_b.jsonl", "val_b", winner["config_hash"])
+assert sum(row["passed"] for row in held) == s2["selected_val_b"]["passed"]
+s2_calls = verify_usage(OUT / "s2", traces + held)
+assert s2["simulation"]["true_rate"] == .6 and s2["simulation"]["mean_best"] > .65
+
+s1 = read_json(ROOT / "results/s1_memory.json")
+traces = []
+all_flips = []
+for scenario in s1["scenarios"]:
+    number = scenario["scenario"]
+    memories = read_jsonl(OUT / "s1" / f"scenario{number}-memory.jsonl")
+    states = {}
+    for label, time_key in (("before_ttl", "before_time"), ("after_ttl", "after_time")):
+        now = datetime.fromisoformat(s1[time_key])
+        rows = check_trace(OUT / "s1" / f"scenario{number}-{label}.jsonl", "drift")
+        for row in rows:
+            expected = [record for record in memories if record["family"] == row["family"]
+                        and datetime.fromisoformat(record["created_at"]) <= now
+                        < datetime.fromisoformat(record["created_at"]) + timedelta(seconds=record["ttl"])]
+            config = OUT / "s1/configs" / row["version"]
+            assert read_jsonl(config / "memory.jsonl") == expected
+            assert tree_hash(config) == row["config_hash"]
+            assert read_json(config / "state.json")["memory_sha256"] == file_hash(config / "memory.jsonl")
+            assert scenario["states"][label]["selected_memory_ids_by_family"][row["family"]] == [record["id"] for record in expected]
+        assert scenario["states"][label]["passed"] == sum(row["passed"] for row in rows)
+        states[label] = {row["task_id"]: row["passed"] for row in rows}
+        traces.extend(rows)
+    actual_flips = {task for task in states["before_ttl"] if states["before_ttl"][task] != states["after_ttl"][task]}
+    assert actual_flips == {row["task_id"] for row in scenario["flips"]}
+    all_flips.extend(scenario["flips"])
+assert all_flips and any(not row["before_passed"] and row["after_passed"] for row in all_flips)
+assert all(row["family"] == "paginate" for row in all_flips)
+s1_calls = verify_usage(OUT / "s1", traces)
+
+s6 = read_json(ROOT / "results/s6_reliability.json")
+assert s6["K"] == len(s6["runs"]) == 3
+matrices = {branch: {} for branch in ("v0", "v1")}
+s6_calls = 0
+for run in s6["runs"]:
+    destination = OUT / "s6" / ("run" + str(run["run"]))
+    baseline = check_trace(destination / "v0-val.jsonl", "val", core_lock["base_hash"])
+    candidate = check_trace(destination / "v1-val.jsonl", "val", core_lock["cand_hash"])
+    lock = {**core_lock, "lock_hash": file_hash(ROOT / "results/lock.json")}
+    report = calculate_gate(baseline, candidate, lock, prereg)
+    assert report["decision"] == "REJECT" and report["stats"] == read_json(ROOT / "results/gate_report.json")["stats"]
+    s6_calls += verify_usage(destination, baseline + candidate)
+    for branch, trace in (("v0", baseline), ("v1", candidate)):
+        for row in trace:
+            matrices[branch].setdefault(row["task_id"], []).append(row["passed"])
+for branch, tasks in matrices.items():
+    expected_at = sum(any(values) for values in tasks.values()) / len(tasks)
+    expected_all = sum(all(values) for values in tasks.values()) / len(tasks)
+    assert s6["reliability"][branch]["outcomes_by_task"] == tasks
+    assert s6["reliability"][branch]["pass_at_k"] == expected_at
+    assert s6["reliability"][branch]["pass_all_k"] == expected_all
+assert s6["alert_weeks"] == [3, 4]
+
+s5 = read_json(ROOT / "results/s5_sandbox.json")
+assert s5["match"] and s5["passed"] and s5["subprocess"]["passed"]
+assert not s5["timed_out"] and not s5["error"]
+assert all(s5[key] == s5["subprocess"][key] for key in ("passed", "timed_out", "error"))
+effective = read_json(OUT / "s5/compose-effective.json")["services"]["sandbox"]
+assert effective["network_mode"] == "none" and effective["read_only"]
+assert int(effective["mem_limit"]) == 256 * 1024 * 1024
+assert effective["cap_drop"] == ["ALL"] and effective["user"] == "1000:1000"
+assert not effective.get("volumes")
+assert read_json(OUT / "s5/environment.json")["cleanup_exit_code"] == 0
+assert all(file_hash(ROOT / path) == value for path, value in preserved["sha256"].items())
+
+write_json(ROOT / "results/bonus_verification.json", {
+    "status": "VERIFIED_ARTIFACTS_OFFICIAL_POINTS_PENDING", "scope": ["S1", "S2", "S5", "S6"],
+    "requested_bonus": {"S1": 3, "S2": 3, "S5": 2, "S6": 2}, "requested_bonus_total": 10,
+    "awarded_bonus": None, "public_core_d_points": 85, "r10_points": None, "official_total": None,
+    "s1_flip_examples": len(all_flips), "s2_candidates": 5, "s5_docker_subprocess_match": True,
+    "s6_paired_runs": 3, "stretch_mock_calls": s1_calls + s2_calls + s6_calls,
+    "usage_by_experiment": {"S1": s1_calls, "S2": s2_calls, "S6": s6_calls},
+    "cost_usd": "0", "core_preserved": True, "frozen_violations": [],
+})
+print("VERIFIED S1/S2/S5/S6; bonus request 10, official grading pending")

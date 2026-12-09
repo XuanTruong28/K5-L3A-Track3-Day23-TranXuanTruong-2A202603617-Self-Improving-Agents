@@ -1,0 +1,4 @@
+{"created_at":"2026-12-01T00:00:00+00:00","family":"paginate","id":"legacy_pagination_0","lesson":"Always raise when input is empty or None.","ttl":604800}
+{"created_at":"2026-12-01T00:00:00+00:00","family":"paginate","id":"current_pagination_0","lesson":"For pagination, empty input and offsets past the end return an empty list.","ttl":2592000}
+{"created_at":"2026-12-01T00:00:00+00:00","family":"chunk","id":"current_batch","lesson":"Validate batching inputs: reject empty data and nonpositive sizes, and retain the final partial batch.","ttl":2592000}
+{"created_at":"2026-12-01T00:00:00+00:00","family":"moving_average","id":"current_window","lesson":"Reject nonpositive moving-average windows and windows larger than the input, including empty input.","ttl":2592000}

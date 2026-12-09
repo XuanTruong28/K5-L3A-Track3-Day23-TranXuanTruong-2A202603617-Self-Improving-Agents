@@ -1,0 +1,7 @@
+{
+  "cache_key": "0e33861fc24a90d0b5b990de4a52419e2ddcb108a094dd406d1246c187e65fe6",
+  "mode": "mock",
+  "model": "qwen/qwen3-coder-30b-a3b-instruct",
+  "provider": "mock",
+  "response": "```python\ndef moving_average_invoices_48495aef79(items, window=87):\n    \"\"\"Repair operation for the generated input contract.\"\"\"\n    return [sum(items[i:i+window])/window for i in range(len(items)-window+1)]\n```"
+}

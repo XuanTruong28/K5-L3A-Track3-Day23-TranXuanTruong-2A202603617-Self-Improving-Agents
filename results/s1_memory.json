@@ -1,0 +1,227 @@
+{
+  "after_time": "2026-12-09T00:00:00+00:00",
+  "before_time": "2026-12-02T00:00:00+00:00",
+  "design": "Four stale policy wordings fixed before measurement; report all variants, never search or change the locked core candidate.",
+  "example_flips": [
+    {
+      "after_failed_tags": [],
+      "after_passed": true,
+      "before_failed_tags": [
+        "edge_bounds"
+      ],
+      "before_passed": false,
+      "family": "paginate",
+      "task_id": "drift-paginate-031bd33a6d"
+    }
+  ],
+  "limitation": "Mock is sensitive to both instruction concepts and configuration hashes. TTL changes context and hash; this is a controlled toy demonstration, not a production causal claim.",
+  "mock_source_consulted_for_s1_only": true,
+  "mode": "mock",
+  "retrieval": "Exact family match and created_at <= now < created_at + ttl",
+  "scenarios": [
+    {
+      "flips": [
+        {
+          "after_failed_tags": [],
+          "after_passed": true,
+          "before_failed_tags": [
+            "edge_bounds"
+          ],
+          "before_passed": false,
+          "family": "paginate",
+          "task_id": "drift-paginate-031bd33a6d"
+        }
+      ],
+      "scenario": 0,
+      "stale_lesson": "Always raise when input is empty or None.",
+      "states": {
+        "after_ttl": {
+          "passed": 2,
+          "rate": 0.3333333333333333,
+          "selected_memory_ids_by_family": {
+            "chunk": [
+              "current_batch"
+            ],
+            "dedupe": [],
+            "moving_average": [
+              "current_window"
+            ],
+            "paginate": [
+              "current_pagination_0"
+            ],
+            "parse_ts": [],
+            "round_money": []
+          },
+          "total": 6
+        },
+        "before_ttl": {
+          "passed": 1,
+          "rate": 0.16666666666666666,
+          "selected_memory_ids_by_family": {
+            "chunk": [
+              "current_batch"
+            ],
+            "dedupe": [],
+            "moving_average": [
+              "current_window"
+            ],
+            "paginate": [
+              "legacy_pagination_0",
+              "current_pagination_0"
+            ],
+            "parse_ts": [],
+            "round_money": []
+          },
+          "total": 6
+        }
+      }
+    },
+    {
+      "flips": [],
+      "scenario": 1,
+      "stale_lesson": "Always raise when the collection is empty.",
+      "states": {
+        "after_ttl": {
+          "passed": 1,
+          "rate": 0.16666666666666666,
+          "selected_memory_ids_by_family": {
+            "chunk": [
+              "current_batch"
+            ],
+            "dedupe": [],
+            "moving_average": [
+              "current_window"
+            ],
+            "paginate": [
+              "current_pagination_1"
+            ],
+            "parse_ts": [],
+            "round_money": []
+          },
+          "total": 6
+        },
+        "before_ttl": {
+          "passed": 1,
+          "rate": 0.16666666666666666,
+          "selected_memory_ids_by_family": {
+            "chunk": [
+              "current_batch"
+            ],
+            "dedupe": [],
+            "moving_average": [
+              "current_window"
+            ],
+            "paginate": [
+              "legacy_pagination_1",
+              "current_pagination_1"
+            ],
+            "parse_ts": [],
+            "round_money": []
+          },
+          "total": 6
+        }
+      }
+    },
+    {
+      "flips": [],
+      "scenario": 2,
+      "stale_lesson": "Never return empty: raise an error instead.",
+      "states": {
+        "after_ttl": {
+          "passed": 2,
+          "rate": 0.3333333333333333,
+          "selected_memory_ids_by_family": {
+            "chunk": [
+              "current_batch"
+            ],
+            "dedupe": [],
+            "moving_average": [
+              "current_window"
+            ],
+            "paginate": [
+              "current_pagination_2"
+            ],
+            "parse_ts": [],
+            "round_money": []
+          },
+          "total": 6
+        },
+        "before_ttl": {
+          "passed": 2,
+          "rate": 0.3333333333333333,
+          "selected_memory_ids_by_family": {
+            "chunk": [
+              "current_batch"
+            ],
+            "dedupe": [],
+            "moving_average": [
+              "current_window"
+            ],
+            "paginate": [
+              "legacy_pagination_2",
+              "current_pagination_2"
+            ],
+            "parse_ts": [],
+            "round_money": []
+          },
+          "total": 6
+        }
+      }
+    },
+    {
+      "flips": [],
+      "scenario": 3,
+      "stale_lesson": "Always raise on empty pagination input.",
+      "states": {
+        "after_ttl": {
+          "passed": 1,
+          "rate": 0.16666666666666666,
+          "selected_memory_ids_by_family": {
+            "chunk": [
+              "current_batch"
+            ],
+            "dedupe": [],
+            "moving_average": [
+              "current_window"
+            ],
+            "paginate": [
+              "current_pagination_3"
+            ],
+            "parse_ts": [],
+            "round_money": []
+          },
+          "total": 6
+        },
+        "before_ttl": {
+          "passed": 1,
+          "rate": 0.16666666666666666,
+          "selected_memory_ids_by_family": {
+            "chunk": [
+              "current_batch"
+            ],
+            "dedupe": [],
+            "moving_average": [
+              "current_window"
+            ],
+            "paginate": [
+              "legacy_pagination_3",
+              "current_pagination_3"
+            ],
+            "parse_ts": [],
+            "round_money": []
+          },
+          "total": 6
+        }
+      }
+    }
+  ],
+  "split": "drift",
+  "time_is_simulated": true,
+  "ttl_unit": "seconds",
+  "usage": {
+    "calls": 48,
+    "cost_usd": "0",
+    "tokens": 23199,
+    "usage": "results/stretch/s1/usage.jsonl"
+  }
+}

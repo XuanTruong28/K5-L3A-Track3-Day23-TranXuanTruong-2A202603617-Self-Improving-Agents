@@ -1,0 +1,34 @@
+{
+  "name": "t3d23",
+  "services": {
+    "sandbox": {
+      "build": {
+        "context": "D:\\LAB AI\\lab23\\K5-L3A-Track3-Day23-TranXuanTruong-2A202603617-Self-Improving-Agents\\.work\\t3d23-s5-8k1kdyki\\lab",
+        "dockerfile_inline": "FROM python:3.12.16-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64\nWORKDIR /opt/lab\nCOPY requirements.lock .\nRUN pip install --no-cache-dir --require-hashes -r requirements.lock\nCOPY harness ./harness\nENTRYPOINT [\"python\", \"-B\", \"-m\", \"harness.sandbox\"]\n"
+      },
+      "cap_drop": [
+        "ALL"
+      ],
+      "command": null,
+      "entrypoint": null,
+      "environment": {
+        "TMPDIR": "/work"
+      },
+      "mem_limit": "268435456",
+      "network_mode": "none",
+      "pids_limit": 64,
+      "profiles": [
+        "sandbox"
+      ],
+      "read_only": true,
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "stdin_open": true,
+      "tmpfs": [
+        "/work:size=64m,uid=1000,gid=1000,mode=0700"
+      ],
+      "user": "1000:1000"
+    }
+  }
+}

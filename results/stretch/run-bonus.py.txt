@@ -1,0 +1,218 @@
+"""S1, S2 and S6 experiments in separate workspaces; never rewrite core evidence."""
+from datetime import datetime, timedelta, timezone
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from harness.agent import run_task
+from harness.contracts import (atomic_text, file_hash, frozen_violations, read_json,
+                               read_jsonl, tree_hash, write_json, write_jsonl)
+from harness.llm import LabLLM
+from starter.guard import check_candidate
+from starter.propose import Proposal, make_candidate
+from tools.drift_series import alerts, reliability
+from tools.lock import val_index
+
+OUT = ROOT / os.environ.get("STRETCH_OUT", "results/stretch")
+OUT.mkdir(parents=True, exist_ok=True)
+os.environ.update(LLM_MODE="mock", PYTHONUTF8="1", PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
+for key in ("LLM_API_KEY", "OPENROUTER_API_KEY"):
+    os.environ.pop(key, None)
+protected = [ROOT / name for name in (
+    "PREREG.json", "PREREG.lock", "submission/idea.json", "results/candidate.json", "results/lock.json",
+    "candidates/v1.diff", "results/runs/v0-dev.jsonl", "results/runs/v0-val.jsonl", "results/runs/v1-val.jsonl",
+    "results/gate_report.json", "results/llm_usage.jsonl", "results/FREEZE.json", "results/rollback.json")]
+protected += [p for p in (ROOT / "candidates/v1").rglob("*") if p.is_file()]
+original_hashes = {str(p.relative_to(ROOT)): file_hash(p) for p in protected}
+assert not frozen_violations()
+
+
+def workspace(path, locked=False):
+    shutil.copytree(ROOT, path, ignore=shutil.ignore_patterns(
+        ".git", ".env", ".work", ".cache", ".venv*", "__pycache__", "results", "submission"))
+    (path / "results").mkdir()
+    if locked:
+        for filename in ("candidate.json", "lock.json"):
+            shutil.copyfile(ROOT / "results" / filename, path / "results" / filename)
+    return path
+
+
+def execute(root, args):
+    result = subprocess.run([sys.executable, *args], cwd=root, capture_output=True, text=True, timeout=180)
+    if result.returncode:
+        raise RuntimeError(result.stdout + result.stderr)
+    print(result.stdout.strip(), flush=True)
+    return result.stdout
+
+
+def export_evidence(work, destination):
+    destination.mkdir(parents=True, exist_ok=True)
+    ledger = read_jsonl(work / "results/llm_usage.jsonl")
+    write_jsonl(destination / "usage.jsonl", ledger)
+    cache = destination / "llm_cache"
+    cache.mkdir(exist_ok=True)
+    for key in {row["cache_key"] for row in ledger}:
+        shutil.copyfile(work / ".cache/llm" / (key + ".json"), cache / (key + ".json"))
+    assert all(row["mode"] == "mock" and float(row["cost_usd"]) == 0 for row in ledger)
+    return {"calls": len(ledger), "tokens": sum(row["prompt_tokens"] + row["completion_tokens"] for row in ledger),
+            "cost_usd": "0", "usage": str((destination / "usage.jsonl").relative_to(ROOT))}
+
+
+def score(rows):
+    return {"passed": sum(row["passed"] for row in rows), "total": len(rows),
+            "rate": sum(row["passed"] for row in rows) / len(rows)}
+
+
+with tempfile.TemporaryDirectory(prefix="t3d23-bonus-") as temporary:
+    parent = Path(temporary)
+
+    # S2: define the complete search and tie-break before running any validation.
+    work = workspace(parent / "s2")
+    base = work / "versions/v0"
+    base_prompt = (base / "system_prompt.md").read_text(encoding="utf-8")
+    batching = "Validate batching inputs: reject empty data and nonpositive sizes, and retain the final partial batch."
+    rolling = "Reject nonpositive moving-average windows and windows larger than the input, including empty input."
+    dedupe = "Keep the first occurrence of each item in encounter order, accept lists as items, remove the ignored sentinel, and reverse only the final deduplicated result."
+    lessons = {"a_batch": batching, "b_window": rolling, "c_dedupe": dedupe,
+               "d_batch_window": batching + " " + rolling,
+               "e_all_three": batching + " " + rolling + " " + dedupe}
+    selection_rule = "Highest passed count on 40 val tasks; tie-break by lexicographically smallest candidate name. Evaluate only that winner on val_b. No regeneration after observing val."
+    plan = {"K": 5, "mode": "mock", "selection_rule": selection_rule, "lessons": lessons,
+            "source": "Existing dev issues for chunk, moving_average and dedupe; unrelated to the locked core candidate selection."}
+    write_json(OUT / "s2/search_plan.json", plan)
+    candidates = []
+    for name, lesson in lessons.items():
+        proposal = Proposal("edit_prompt", "system_prompt.md", base_prompt + lesson + "\n",
+                            "dedupe:edge_order" if name == "c_dedupe" else "chunk:edge_empty",
+                            "Explicitly restate the dev issue contract for a repeated failure family.", 10, 10)
+        config = make_candidate(proposal, base, work / "candidates" / name)
+        guard = check_candidate(base, config, read_json(work / "MUTABLE.json"), val_index(work))
+        assert guard.ok and guard.changed_files == ["system_prompt.md"]
+        target = OUT / "s2/candidates" / name
+        shutil.copytree(config, target)
+        shutil.copyfile(config.with_suffix(".diff"), target.with_suffix(".diff"))
+        shutil.copyfile(work / "results/candidate.json", target.with_suffix(".proposal.json"))
+        execute(work, ["tools/eval_split.py", "--split", "val", "--config", str(config), "--out", "results/s2_val.jsonl"])
+        rows = read_jsonl(work / "results/s2_val.jsonl")
+        write_jsonl(OUT / "s2" / (name + "-val.jsonl"), rows)
+        candidates.append({"candidate": name, "config_hash": tree_hash(config), "guard_passed": True, **score(rows)})
+    winner = min(candidates, key=lambda row: (-row["passed"], row["candidate"]))
+    config = work / "candidates" / winner["candidate"]
+    execute(work, ["tools/eval_split.py", "--split", "val_b", "--config", str(config), "--out", "results/s2_val_b.jsonl"])
+    held = read_jsonl(work / "results/s2_val_b.jsonl")
+    write_jsonl(OUT / "s2/winner-val_b.jsonl", held)
+    simulation = json.loads(execute(work, ["tools/winners_curse.py"]))
+    usage = export_evidence(work, OUT / "s2")
+    write_json(ROOT / "results/s2_search.json", {
+        **plan, "candidates": candidates, "selected": winner["candidate"], "selected_val": winner,
+        "selected_val_b": score(held), "simulation": simulation,
+        "observed_val_minus_val_b_pp": 100 * (winner["rate"] - score(held)["rate"]),
+        "interpretation": "The simulation isolates selection optimism. The empirical val/val_b difference also reflects cohort composition, so it is not a causal estimate of selection bias.",
+        "core_candidate_unchanged": True, "usage": usage,
+    })
+    print("S2 complete", winner["candidate"], score(held), flush=True)
+
+    # S1: the stale policy deliberately contradicts the drift pagination contract.
+    # All four predeclared variants are published, including those with no flip.
+    work = workspace(parent / "s1")
+    llm = LabLLM(work)
+    before_time = datetime(2026, 12, 2, tzinfo=timezone.utc)
+    after_time = datetime(2026, 12, 9, tzinfo=timezone.utc)
+    created = "2026-12-01T00:00:00+00:00"
+    stale_variants = ["Always raise when input is empty or None.",
+                      "Always raise when the collection is empty.",
+                      "Never return empty: raise an error instead.",
+                      "Always raise on empty pagination input."]
+
+    def retrieve(records, family, now):
+        return [row for row in records if row["family"] == family
+                and datetime.fromisoformat(row["created_at"]) <= now
+                < datetime.fromisoformat(row["created_at"]) + timedelta(seconds=row["ttl"])]
+
+    drift = sorted((work / "tasks/drift").iterdir())
+    scenarios = []
+    for scenario, stale in enumerate(stale_variants):
+        records = [
+            {"id": f"legacy_pagination_{scenario}", "family": "paginate", "created_at": created, "ttl": 7 * 86400, "lesson": stale},
+            {"id": f"current_pagination_{scenario}", "family": "paginate", "created_at": created, "ttl": 30 * 86400,
+             "lesson": "For pagination, empty input and offsets past the end return an empty list."},
+            {"id": "current_batch", "family": "chunk", "created_at": created, "ttl": 30 * 86400, "lesson": batching},
+            {"id": "current_window", "family": "moving_average", "created_at": created, "ttl": 30 * 86400, "lesson": rolling},
+        ]
+        write_jsonl(OUT / "s1" / f"scenario{scenario}-memory.jsonl", records)
+        states = {}
+        for label, when in (("before_ttl", before_time), ("after_ttl", after_time)):
+            rows = []
+            selected = {}
+            for task in drift:
+                meta = read_json(task / "meta.json")
+                family = meta["family"]
+                memories = retrieve(records, family, when)
+                assert all(row["family"] == family for row in memories)
+                selected[family] = [row["id"] for row in memories]
+                config = work / "memory-configs" / f"scenario{scenario}-{label}-{family}"
+                shutil.copytree(work / "versions/v0", config)
+                write_jsonl(config / "memory.jsonl", memories)
+                state = read_json(config / "state.json")
+                state["memory_sha256"] = file_hash(config / "memory.jsonl")
+                write_json(config / "state.json", state)
+                shutil.copytree(config, OUT / "s1/configs" / config.name)
+                rows.append(run_task(task, config, config.name, llm, f"s1-scenario{scenario}-{label}"))
+            states[label] = {**score(rows), "selected_memory_ids_by_family": selected}
+            write_jsonl(OUT / "s1" / f"scenario{scenario}-{label}.jsonl", rows)
+        old = {row["task_id"]: row for row in read_jsonl(OUT / "s1" / f"scenario{scenario}-before_ttl.jsonl")}
+        new = {row["task_id"]: row for row in read_jsonl(OUT / "s1" / f"scenario{scenario}-after_ttl.jsonl")}
+        flips = [{"task_id": key, "family": old[key]["family"], "before_passed": old[key]["passed"],
+                  "after_passed": new[key]["passed"], "before_failed_tags": old[key]["failed_tags"],
+                  "after_failed_tags": new[key]["failed_tags"]}
+                 for key in sorted(old) if old[key]["passed"] != new[key]["passed"]]
+        scenarios.append({"scenario": scenario, "stale_lesson": stale, "states": states, "flips": flips})
+        print("S1 scenario", scenario, states["before_ttl"]["passed"], "->", states["after_ttl"]["passed"], flush=True)
+    usage = export_evidence(work, OUT / "s1")
+    write_json(ROOT / "results/s1_memory.json", {
+        "mode": "mock", "split": "drift", "before_time": before_time.isoformat(), "after_time": after_time.isoformat(),
+        "time_is_simulated": True, "ttl_unit": "seconds", "retrieval": "Exact family match and created_at <= now < created_at + ttl",
+        "scenarios": scenarios, "example_flips": [flip for row in scenarios for flip in row["flips"]],
+        "design": "Four stale policy wordings fixed before measurement; report all variants, never search or change the locked core candidate.",
+        "limitation": "Mock is sensitive to both instruction concepts and configuration hashes. TTL changes context and hash; this is a controlled toy demonstration, not a production causal claim.",
+        "mock_source_consulted_for_s1_only": True, "usage": usage,
+    })
+
+    # S6: three fresh workspaces, original locked v0/v1, no shared replay cache.
+    runs = []
+    matrix = {"v0": {}, "v1": {}}
+    for repetition in range(1, 4):
+        work = workspace(parent / f"s6-r{repetition}", locked=True)
+        execute(work, ["run.py", "val", "--version", "v1"])
+        result = {"run": repetition, "mode": "mock", "fresh_workspace": True, "shared_cache": False, "branches": {}}
+        destination = OUT / "s6" / f"run{repetition}"
+        destination.mkdir(parents=True, exist_ok=True)
+        for branch in ("v0", "v1"):
+            trace = read_jsonl(work / "results/runs" / (branch + "-val.jsonl"))
+            write_jsonl(destination / (branch + "-val.jsonl"), trace)
+            result["branches"][branch] = {**score(trace), "config_hash": trace[0]["config_hash"],
+                                         "model": trace[0]["model"], "seed": trace[0]["seed"]}
+            for row in trace:
+                matrix[branch].setdefault(row["task_id"], []).append(row["passed"])
+        result["usage"] = export_evidence(work, destination)
+        runs.append(result)
+    alert_rows = json.loads(execute(work, ["tools/drift_series.py"]))
+    write_json(ROOT / "results/s6_reliability.json", {
+        "mode": "mock", "K": 3, "runs": runs,
+        "reliability": {branch: {**reliability([values for _, values in sorted(tasks.items())]),
+                                  "tasks": len(tasks), "outcomes_by_task": tasks} for branch, tasks in matrix.items()},
+        "alerts": alert_rows, "alert_threshold": .85, "alert_weeks": [row["week"] for row in alert_rows if row["alert"]],
+        "interpretation": "Mock is deterministic, so pass@3 equals pass^3. Three cache-isolated workspaces confirm repeatability, not uncertainty of a stochastic live model. Drift series is the supplied illustrative sequence, not measured weekly production performance.",
+    })
+    print("S6 complete", flush=True)
+
+assert original_hashes == {name: file_hash(ROOT / name) for name in original_hashes}
+assert not frozen_violations()
+write_json(OUT / "core-preservation.json", {"core_artifacts_unchanged": True, "sha256": original_hashes, "frozen_violations": []})
+print("S1/S2/S6 complete; core evidence unchanged", flush=True)

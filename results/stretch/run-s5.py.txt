@@ -1,0 +1,48 @@
+"""Run the provided Docker/subprocess comparison in a separate workspace."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from harness.contracts import file_hash, read_json, write_json
+
+destination = ROOT / "results/stretch/s5"
+destination.mkdir(parents=True, exist_ok=True)
+env = {key: value for key, value in os.environ.items() if key not in {"LLM_API_KEY", "OPENROUTER_API_KEY"}}
+env.update(LLM_MODE="mock", PYTHONUTF8="1", COMPOSE_PROJECT_NAME="t3d23")
+core_ledger_hash = file_hash(ROOT / "results/llm_usage.jsonl")
+docker = shutil.which("docker")
+assert docker
+version = subprocess.check_output([docker, "info", "--format", "{{.ServerVersion}}"], env=env, text=True).strip()
+compose_version = subprocess.check_output([docker, "compose", "version"], env=env, text=True).strip()
+with tempfile.TemporaryDirectory(prefix="t3d23-s5-", dir=ROOT / ".work") as folder:
+    work = Path(folder) / "lab"
+    shutil.copytree(ROOT, work, ignore=shutil.ignore_patterns(
+        ".git", ".env", ".work", ".cache", ".venv*", "__pycache__", "results", "submission"))
+    (work / "results").mkdir()
+    config = subprocess.check_output([docker, "compose", "-p", "t3d23", "-f", str(work / "compose.yaml"),
+                                      "--profile", "sandbox", "config", "--format", "json"], env=env, text=True)
+    write_json(destination / "compose-effective.json", json.loads(config))
+    try:
+        result = subprocess.run([sys.executable, "run.py", "sandbox-docker", "--input", "tests/fixtures/sandbox_input.json"],
+                                cwd=work, env=env, capture_output=True, text=True, timeout=600)
+        (destination / "run.log").write_text(result.stdout + result.stderr, encoding="utf-8")
+        print(result.stdout + result.stderr, flush=True)
+        assert result.returncode == 0
+        outcome = read_json(work / "results/s5_sandbox.json")
+        assert outcome["match"] and outcome["passed"] and not outcome["timed_out"] and not outcome["error"]
+        shutil.copyfile(work / "results/s5_sandbox.json", ROOT / "results/s5_sandbox.json")
+    finally:
+        cleanup = subprocess.run([sys.executable, "run.py", "down"], cwd=work, env=env, capture_output=True, text=True, timeout=60)
+        (destination / "cleanup.log").write_text(cleanup.stdout + cleanup.stderr, encoding="utf-8")
+        assert cleanup.returncode == 0
+assert core_ledger_hash == file_hash(ROOT / "results/llm_usage.jsonl")
+write_json(destination / "environment.json", {"docker_engine": version, "compose": compose_version,
+    "python_subprocess": sys.version.split()[0], "project": "t3d23", "isolated_workspace": True,
+    "cleanup_exit_code": cleanup.returncode, "match": True, "core_ledger_unchanged": True})
+print("S5 passed: Docker and subprocess match; project cleaned up", flush=True)
