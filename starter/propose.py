@@ -1,4 +1,6 @@
 from pathlib import Path
+import json
+import shutil
 
 # Cho sẵn trong harness/proposals.py: schema Proposal, bộ đọc JSON nghiêm ngặt và
 # hàm ghi diff cùng metadata. Nên đọc trước khi viết hai hàm bên dưới.
@@ -19,7 +21,24 @@ def build_reflection_prompt(clusters: list[dict], config_dir: Path, max_cards: i
 
     Xem docs/GUIDE.md § CP3, docs/CONTRACTS.md § Proposer.
     """
-    raise NotImplementedError("TODO T3: build_reflection_prompt")
+    if any(cluster.get("split") != "dev" for cluster in clusters):
+        raise ValueError("Proposer chỉ nhận cụm dev")
+    cards = []
+    for cluster in clusters[:max(0, min(3, max_cards))]:
+        events = []
+        for evidence in cluster.get("evidence", []):
+            if evidence.get("split") != "dev":
+                raise ValueError("Evidence phải thuộc dev")
+            event = evidence["event"]
+            events.append({key: event[key] for key in ("suite", "passed", "attempt", "failed_tags") if key in event})
+        cards.append({"key": cluster["key"], "count": len(cluster["task_ids"]), "events": events})
+    config_dir = Path(config_dir)
+    paths = [config_dir / "system_prompt.md", config_dir / "memory.jsonl", *sorted((config_dir / "skills").glob("*.md"))]
+    config = {path.relative_to(config_dir).as_posix(): path.read_text(encoding="utf-8") for path in paths}
+    return [
+        {"role": "system", "content": "Return exactly one JSON object with change_type, target_file, content, target_cluster, hypothesis, predicted_delta_pp and predicted_token_change_pct. Propose one reusable configuration change from the supplied dev evidence. Allowed changes are edit_prompt, add_skill, or add_memory. Preserve unrelated behavior."},
+        {"role": "user", "content": json.dumps({"split": "dev", "cards": cards, "config": config}, ensure_ascii=False)},
+    ]
 
 
 def make_candidate(proposal: Proposal, base_dir: Path, out_dir: Path) -> Path:
@@ -36,4 +55,27 @@ def make_candidate(proposal: Proposal, base_dir: Path, out_dir: Path) -> Path:
 
     Xem docs/GUIDE.md § CP3, docs/CONTRACTS.md § Proposer.
     """
-    raise NotImplementedError("TODO T3: make_candidate")
+    from dataclasses import asdict
+    # Validate even Proposal objects constructed directly rather than parsed JSON.
+    proposal = parse_proposal(json.dumps(asdict(proposal), ensure_ascii=False))
+    base_dir, out_dir = Path(base_dir), Path(out_dir)
+    if out_dir.exists() or out_dir.is_symlink():
+        raise ValueError("Thư mục ứng viên đã tồn tại")
+    target = base_dir / proposal.target_file
+    if target.is_symlink() or not target.resolve().is_relative_to(base_dir.resolve()):
+        raise ValueError("Đường dẫn đề xuất không an toàn")
+    before = target.read_text(encoding="utf-8") if target.exists() else ""
+    if proposal.change_type == "add_skill" and target.exists():
+        raise ValueError("Skill đã tồn tại")
+    after = proposal.content
+    if proposal.change_type == "add_memory":
+        after = before + ("\n" if before and not before.endswith("\n") else "") + proposal.content.strip() + "\n"
+    if before == after:
+        raise ValueError("Đề xuất không tạo thay đổi")
+    shutil.copytree(base_dir, out_dir)
+    destination = out_dir / proposal.target_file
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    from harness.contracts import atomic_text
+    atomic_text(destination, after)
+    write_candidate_record(out_dir, proposal, before, after)
+    return out_dir

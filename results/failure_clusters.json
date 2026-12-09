@@ -74,7 +74,7 @@
         "task_id": "dev-chunk-f227677edf"
       }
     ],
-    "hypothesis": "Agent s?a chia l? nh?ng b? ?i?u ki?n t? ch?i ??u v?o r?ng v? size kh?ng d??ng; c?n gi? c? l? cu?i ch?a ?? k?ch th??c theo issue dev.",
+    "hypothesis": "Dev issues require rejecting empty inputs and nonpositive sizes, and keeping the final partial batch; the agent misses explicit boundary checks.",
     "key": "chunk:edge_empty",
     "split": "dev",
     "task_ids": [
@@ -158,7 +158,7 @@
         "task_id": "dev-dedupe-d3da4beb4a"
       }
     ],
-    "hypothesis": "D?ng sorted/set l?m m?t th? t? xu?t hi?n v? kh?ng h? tr? ph?n t? list; ph?i gi? l?n xu?t hi?n ??u r?i m?i ??o k?t qu? n?u ???c y?u c?u.",
+    "hypothesis": "Sorting a set loses encounter order and rejects list items; dev issues require keeping first occurrences, dropping the sentinel and reversing only the final output.",
     "key": "dedupe:edge_order",
     "split": "dev",
     "task_ids": [
@@ -242,7 +242,7 @@
         "task_id": "dev-moving-average-fb26dc304b"
       }
     ],
-    "hypothesis": "Agent t?nh trung b?nh nh?ng b? ki?m tra window kh?ng d??ng ho?c d?i h?n ??u v?o; c?n ki?m tra c? ??u v?o r?ng v? s? c?a s? h?p l?.",
+    "hypothesis": "Dev issues require rejecting nonpositive windows and windows longer than the input, including empty input; the agent omits these preconditions.",
     "key": "moving_average:edge_window",
     "split": "dev",
     "task_ids": [
