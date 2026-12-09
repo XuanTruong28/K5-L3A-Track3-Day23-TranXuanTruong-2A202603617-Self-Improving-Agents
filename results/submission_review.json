@@ -1,0 +1,19 @@
+{
+  "ai_disclosure_present": true,
+  "core_evidence_unchanged": true,
+  "documents": {
+    "submission\\AUDIT.md": "33904d79628eeaf8616724d800f7ef224a17c91febc7f7d29159eabf2c946721",
+    "submission\\BONUS.md": "12d4528f2224fb8a53f7bffc1096a5e77dca69126d39a36906f0eeeb7200cd9e",
+    "submission\\REFLECTION.md": "3e6ae20bac17b086069238d61277fa7fd63f013715d1fd11027475421a564f89",
+    "submission\\REPORT.md": "bc1bb722304d2fd00ef9e4754e3cec4d99d3413788fdd5965c07df69eabeb906"
+  },
+  "frozen_violations": [],
+  "generated_tables_match_json": true,
+  "heldout_status": "CHUA_DO",
+  "official_R10_grade": null,
+  "official_hidden_grade": null,
+  "prose_findings": [],
+  "scope": "Four submitted prose documents and preserved core evidence",
+  "secret_paths": [],
+  "status": "PASSED_LOCAL_CHECKS"
+}

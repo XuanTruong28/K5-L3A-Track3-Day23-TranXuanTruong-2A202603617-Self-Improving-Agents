@@ -7,7 +7,7 @@ $ python run.py prereg verify
 
 $ python run.py check CP0
 ....                                                                     [100%]
-4 passed in 1.08s
+4 passed in 1.10s
 ĐẠT preflight
 v0 dev đạt 9/20
 ĐẠT
@@ -33,13 +33,13 @@ $ python run.py check CP3
 
 $ python run.py check CP4
 .........                                                                [100%]
-9 passed in 0.09s
+9 passed in 0.10s
 ĐẠT
 
 
 $ python run.py check CP5
 .......                                                                  [100%]
-7 passed in 0.23s
+7 passed in 0.25s
 ĐẠT
 
 
@@ -71,14 +71,14 @@ SẴN SÀNG NỘP (không phải điểm chính thức)
 $ python -m pytest -q --junitxml=results/recheck-test-results.xml
 ........................................................................ [ 97%]
 ..                                                                       [100%]
-- generated xml file: /tmp/t3d23-recheck-ufx78_7_/lab/results/recheck-test-results.xml -
-74 passed in 23.45s
+- generated xml file: /tmp/t3d23-recheck-zv_jfr8u/lab/results/recheck-test-results.xml -
+74 passed in 24.73s
 
 
 $ python -m pytest -q .work/test_edge_contracts.py --junitxml=results/recheck-edge-results.xml
 ...................                                                      [100%]
-- generated xml file: /tmp/t3d23-recheck-ufx78_7_/lab/results/recheck-edge-results.xml -
-19 passed in 0.07s
+- generated xml file: /tmp/t3d23-recheck-zv_jfr8u/lab/results/recheck-edge-results.xml -
+19 passed in 0.10s
 
 
 $ python evaluate.py

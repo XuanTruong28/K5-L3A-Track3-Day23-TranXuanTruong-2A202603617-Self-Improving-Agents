@@ -1,8 +1,8 @@
 # Bằng chứng bonus S1, S2, S5, S6
 
-Bài core đạt 85/85 điểm tự động công khai. R10 tối đa 15 điểm do giảng viên chấm. Các thí nghiệm dưới đây có bằng chứng để đề nghị tổng cộng 10 điểm bonus; bonus chưa được chấm chính thức. Điểm cuối theo rubric là min(100, core + bonus), không cộng vượt 100.
+Báo cáo trình bày bốn thí nghiệm mở rộng S1, S2, S5 và S6. Dữ liệu đo, trace, usage và cache được lưu tách biệt với phần core đã khóa. Điểm chấm chính thức của phần mở rộng chưa được công bố.
 
-| Phần | Điểm bonus đề nghị | Bằng chứng chính |
+| Phần | Điểm tối đa theo rubric | Bằng chứng chính |
 |---|---:|---|
 | S1: memory có TTL | 3 | results/s1_memory.json |
 | S2: chọn trong 5 ứng viên | 3 | results/s2_search.json |
@@ -65,8 +65,8 @@ Mock tất định nên pass@3 bằng pass^3. Ba lượt xác minh tính lặp l
 
 ## Tái lập, cô lập và chấm điểm
 
-Đã kiểm độc lập trace, guard, TTL, cách chọn winner, reliability, sandbox và liên kết ledger/cache. Tổng 508 lượt mock stretch, chi phí 0 USD. S1/S2/S6 có usage và cache riêng dưới results/stretch; ledger, trace, PREREG, ứng viên, lock, rollback và FREEZE core giữ nguyên hash. Xem results/bonus_verification.json và results/stretch/core-preservation.json.
+Kiểm chứng tự động đối chiếu trace, guard, TTL, cách chọn winner, reliability, sandbox và liên kết ledger/cache. Tổng 508 lượt mock stretch, chi phí 0 USD. S1/S2/S6 có usage và cache riêng dưới results/stretch; ledger, trace, PREREG, ứng viên, lock, rollback và FREEZE core giữ nguyên hash. Kết quả được lưu trong results/bonus_verification.json và results/stretch/core-preservation.json.
 
-Mã thí nghiệm lưu ở results/stretch/run-bonus.py.txt, run-s5.py.txt và verify-bonus.py.txt. Chép vào .work/ để chạy; run-bonus và verify-bonus dùng Python 3.12 Linux/WSL, run-s5 đã được chạy bằng Python 3.12 trên Windows với Docker Desktop. Thử lại trên bản sao repo; đặt STRETCH_OUT=.work/bonus-rerun cho run-bonus để dùng thư mục đầu ra mới. Các tệp tổng kết vẫn được tạo trong results của bản sao. Không chạy lại thí nghiệm lên ledger core.
+Mã thí nghiệm được lưu tại results/stretch/run-bonus.py.txt, run-s5.py.txt và verify-bonus.py.txt. S1/S2/S6 sử dụng Python 3.12 Linux/WSL; S5 sử dụng Python 3.12 trên Windows với Docker Desktop. Các thí nghiệm chạy trên bản sao riêng và ghi kết quả ngoài ledger core.
 
-S3 và S4 chưa làm: lần lượt cần API OpenRouter và quyền dùng Claude Code. Bốn phần đã có bằng chứng đề nghị đủ trần bonus 10, nên không cần phát sinh API trả phí. Giảng viên quyết định điểm bonus và R10; không coi kết quả công khai là điểm cuối chính thức.
+S3 và S4 nằm ngoài phạm vi thực nghiệm này. Gói bằng chứng không bao gồm kết quả DSPy/GEPA hoặc Claude Code.

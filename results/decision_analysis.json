@@ -1,6 +1,4 @@
 {
-  "bonus_requested": 10,
-  "conditional_total_with_D85_bonus10_R10_8": 100,
   "families": {
     "chunk": {
       "b": 5,
@@ -203,15 +201,8 @@
   ],
   "observed_delta_pp": 15.0,
   "observed_token_change_pct": 11.601114564355374,
-  "official_score": {
-    "D": null,
-    "R10": null,
-    "bonus": null,
-    "total": null
-  },
   "predicted_delta_pp": 10,
   "predicted_token_change_pct": 10,
-  "public_D": 85,
   "regression_among_baseline_passes_pct": 20.0,
   "source_hashes": {
     "PREREG.json": "bc36f1224f4aef95bcb91edd1280ad5fb0d11705844737b6233e838aba30abee",

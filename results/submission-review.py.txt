@@ -1,0 +1,46 @@
+"""Read-only checks for formal submission prose and required disclosures."""
+import re
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from harness.contracts import file_hash, frozen_violations, read_json, write_json
+from tools.render_report_tables import render
+from run import secret_paths
+
+documents = [ROOT / "submission" / name for name in ("REPORT.md", "REFLECTION.md", "AUDIT.md", "BONUS.md")]
+patterns = {
+    "direct_address": r"\b(?:bạn|tôi|mình)\b|của bạn|học viên cần|hãy\s",
+    "conversational_context": r"phiên làm việc|phiên này|gửi cho|trò chuyện|chưa push",
+    "submission_instructions": r"chép vào|thử lại trên|cần push|cần nộp|từ gốc repo|mkdir -p|cp results/",
+    "score_promises": r"cam kết điểm|100/100|min\(100|nếu điểm d|không tự gán|mục tiêu 15",
+    "template_prompts": r"_\(điền\)_|hai ý:|chưa có kết quả thì ghi|nêu ít nhất một|bạn thấy gì",
+}
+findings = []
+for path in documents:
+    text = path.read_text(encoding="utf-8").casefold()
+    for category, pattern in patterns.items():
+        if re.search(pattern, text):
+            findings.append({"file": path.name, "category": category})
+assert not findings, findings
+report = documents[0].read_text(encoding="utf-8")
+reflection = documents[1].read_text(encoding="utf-8")
+assert render() in report
+assert "CHƯA ĐO" in report and "CHƯA ĐO" in reflection
+assert all(term in reflection for term in ("OpenAI Codex", "Mục đích:", "Phạm vi sử dụng:", "Kiểm chứng:"))
+assert all(term in report for term in ("val-normalize-name-af7c3eb6af", "max_broken", "Dự đoán", "Giới hạn", "Kế hoạch"))
+assert not frozen_violations()
+assert not secret_paths()
+preserved = read_json(ROOT / "results/stretch/core-preservation.json")
+assert all(file_hash(ROOT / path) == expected for path, expected in preserved["sha256"].items())
+write_json(ROOT / "results/submission_review.json", {
+    "scope": "Four submitted prose documents and preserved core evidence",
+    "status": "PASSED_LOCAL_CHECKS", "prose_findings": findings,
+    "documents": {str(path.relative_to(ROOT)): file_hash(path) for path in documents},
+    "generated_tables_match_json": True, "ai_disclosure_present": True,
+    "heldout_status": "CHUA_DO", "core_evidence_unchanged": True,
+    "frozen_violations": [], "secret_paths": [],
+    "official_hidden_grade": None, "official_R10_grade": None,
+})
+print("Formal prose, disclosure, tables and preserved evidence verified")

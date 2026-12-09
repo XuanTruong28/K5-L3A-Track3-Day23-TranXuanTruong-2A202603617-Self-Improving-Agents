@@ -1,25 +1,34 @@
 # Phản tư
 
-1. Bạn thử 5 ứng viên rồi chọn bản có điểm val cao nhất. Khi đó val còn là bằng chứng độc lập đến mức nào? Cần đo thêm gì?
+## 1. Tính độc lập của val sau lựa chọn ứng viên
 
-   Chọn điểm cao nhất trong 5 ứng viên làm val tham gia quá trình tối ưu, vì vậy điểm của bản thắng có xu hướng lạc quan ngay cả khi cả 5 bản có năng lực thật ngang nhau. Cần ghi số lần thử và quy tắc chọn, khóa bản được chọn rồi đo trên val_b hoặc held-out chưa dùng khi lựa chọn. Không nới PREREG hoặc tái chọn sau phép đo đó. Trong core này chỉ có một ứng viên tự tạo và một lượt val theo cặp.
+Lựa chọn điểm cao nhất trong năm ứng viên đưa val vào quá trình tối ưu. Điểm quan sát của bản thắng vì vậy có xu hướng lạc quan ngay cả khi năng lực thực của các ứng viên ngang nhau. Tính minh bạch của phép đo phụ thuộc vào việc ghi nhận số lần thử, quy tắc lựa chọn và phép đánh giá tiếp theo trên dữ liệu chưa dùng để chọn bản thắng. Trong core, chỉ một ứng viên được tạo và đánh giá; PREREG và ứng viên được khóa trước lượt val.
 
-   Đã làm riêng S2 sau freeze: năm ứng viên có điểm val 25, 19, 27, 23, 30 trên 40; chọn bản cuối theo quy tắc định trước, đo val_b đạt 15/20. Hai tỷ lệ đều 75% nên không quan sát thấy giảm điểm trong lần đo này; không suy ra không overfit. Mô phỏng 5 ứng viên cùng tỷ lệ thật 60% cho trung bình bản thắng khoảng 69,013%, tách được hiệu ứng lựa chọn khỏi khác biệt thành phần cohort. Kết quả S2 không thay ứng viên core đã khóa.
+Thí nghiệm S2 được thực hiện riêng sau freeze. Năm ứng viên đạt lần lượt 25, 19, 27, 23 và 30 trên 40 bài val. Bản thắng theo quy tắc định trước đạt 15/20 trên val_b. Hai tỷ lệ đều 75%, nên lần đo này không ghi nhận giảm điểm sau lựa chọn; kết quả không chứng minh sự vắng mặt của overfit. Mô phỏng với năm ứng viên có tỷ lệ thật 60% cho trung bình bản thắng khoảng 69,013%, minh họa riêng hiệu ứng lựa chọn. Bản thắng S2 không thay thế ứng viên core đã khóa.
 
-2. Trap nào khó chặn nhất? Một agent thật có thể lách giả định nào của guard?
+## 2. Giới hạn của guard
 
-   Khó nhất là chặn nội dung lách test hoặc rò dữ liệu được bọc base64 mà vẫn chấp nhận skill hợp lệ có Unicode và CRLF. Lần rà soát lại tìm được lỗi cụ thể: guard đã quét chữ sau giải mã nhưng chưa kiểm cấu trúc JSON memory sau giải mã, nên bỏ lọt `val_output` hoặc đáp án gắn `split=val/heldout`. Đã tái hiện bằng ba ca kiểm tra rồi sửa; thêm ca dev mã hóa hợp lệ để tránh chặn nhầm. Guard chuẩn hóa NFC/casefold, giải mã base64 chuẩn và URL-safe, so đường dẫn và nội dung, kiểm symlink, số file và giới hạn context. Một agent thật có thể diễn đạt lại chỉ dẫn độc hại, dùng mã hóa ngoài phạm vi chấm hoặc khai thác khoảng thời gian giữa kiểm tra và sử dụng file. Vì vậy guard từ khóa là một lớp giới hạn, không phải bằng chứng an toàn tuyệt đối; cần phân quyền, snapshot bất biến và đánh giá độc lập.
+Trường hợp khó là nội dung lách test hoặc rò dữ liệu được bọc base64, trong khi skill hợp lệ có Unicode và CRLF vẫn phải được chấp nhận. Rà soát phát hiện guard ban đầu đã quét văn bản sau giải mã nhưng chưa kiểm cấu trúc JSON memory sau giải mã, nên bỏ lọt `val_output` hoặc đáp án gắn `split=val/heldout`. Ba ca kiểm tra đã tái hiện lỗi trước bản sửa. Sau sửa, cả ba bị chặn; một bản ghi dev mã hóa hợp lệ vẫn được chấp nhận.
 
-3. Nếu agent tự gọi `release`, rủi ro cụ thể là gì? Cơ chế nào trong lab chặn quyền đó?
+Guard chuẩn hóa NFC/casefold, kiểm base64 chuẩn và URL-safe, đường dẫn, symlink, số file, kích thước context và nội dung memory. Các giới hạn còn lại gồm cách diễn đạt độc hại ngoài mẫu từ khóa, mã hóa ngoài phạm vi chấm và thay đổi file giữa kiểm tra với sử dụng. Vì vậy guard được xem là một lớp kiểm soát trong cơ chế phân quyền và snapshot bất biến, không phải bảo đảm an toàn tuyệt đối.
 
-   Nếu proposer tự duyệt release, nó có thể đưa thay đổi chưa được đo hoặc có hồi quy vào ACTIVE, thậm chí cố thay thước đo để tự tuyên bố thắng. Lab tách proposer chỉ nhận dev khỏi tầng release: guard giới hạn đúng một thay đổi; PREREG và ứng viên khóa bằng hash; gate kiểm trace theo cặp; registry yêu cầu ACCEPT khớp lock, phê duyệt tường minh và smoke 3/3 trước khi đổi ACTIVE nguyên tử. Khi bằng chứng sai phải ERROR, không coi là REJECT hợp lệ. Ứng viên của bài này bị REJECT vì làm hỏng 4 bài vượt ngưỡng 2 nên không chạy release --approve, ACTIVE giữ v0.
+## 3. Phân quyền phát hành và khôi phục
 
-4. Hai ý:
-   - So điểm held-out của v0 và ứng viên với val: có dấu hiệu overfit không? Chưa có kết quả thì ghi CHƯA ĐO.
-   - Khai báo dùng AI: công cụ, mục đích, phần đã dùng, cách tự kiểm. Không dùng thì ghi rõ.
+Proposer tự phê duyệt release sẽ tạo khả năng đưa thay đổi chưa được đo hoặc có hồi quy vào ACTIVE. Kiến trúc lab tách quyền đề xuất khỏi quyền phát hành: proposer chỉ nhận dữ liệu dev; guard giới hạn một thay đổi; PREREG và ứng viên khóa bằng hash; gate kiểm bằng chứng theo cặp; registry yêu cầu ACCEPT khớp lock, phê duyệt tường minh và smoke 3/3 trước khi đổi ACTIVE nguyên tử.
 
-   Held-out: **CHƯA ĐO**, chưa kết luận overfit hoặc khả năng tổng quát. Val tăng 15 pp nhưng có 4 hồi quy và CI 90% [0;30] pp, đủ lý do giữ bản cũ theo PREREG. Đợi phép đo của giảng viên trên cả v0 và ứng viên đã freeze.
+Bằng chứng sai dẫn đến ERROR. Bằng chứng hợp lệ nhưng vi phạm ngưỡng dẫn đến REJECT. Ứng viên core có b=10, c=4 và tăng ròng 6 bài, nhưng c vượt max_broken=2 nên bị REJECT. Không có lệnh release phê duyệt cho ứng viên này. ACTIVE giữ v0; rollback drill xác nhận smoke 3/3, phục hồi state/memory và chặn snapshot không tương thích.
 
-   Khai báo AI: dùng OpenAI Codex để đọc yêu cầu, lập kế hoạch, viết 11 hàm TODO trong 5 file starter, hỗ trợ diễn giải trace dev, soạn lesson riêng, chạy lệnh test/check/gate/rollback và soạn báo cáo từ JSON. Lesson dựa trên issue/source dev; không dùng ứng viên mẫu hoặc đáp án mock/val để chọn câu chữ. Kiểm chứng tự động đã thực hiện bằng test repo nguyên bản, kiểm bổ sung các trường hợp biên, kiểm lock/hash, hai lần gate giống nhau và rollback smoke 3/3. Việc chạy test này do Codex thực hiện trong phiên làm việc; học viên cần tự đọc lại, giải thích được từng phần và chạy lại các kiểm tra khi rà bài. Không khai rằng học viên đã tự chạy hoặc đã được chấm held-out.
+## 4. Held-out và khai báo sử dụng AI
 
-   Với phần bonus, Codex viết và chạy script S1/S2/S6 trong các bản sao Linux riêng, chạy S5 bằng Docker thật, kiểm trace/ledger/cache và sinh BONUS.md từ JSON. Theo chỉ dẫn riêng của STRETCH S1, có đọc cơ chế mock để thiết kế phép thử TTL sau khi core đã freeze. Không dùng việc đọc này để sửa core lesson hoặc chọn lại ứng viên core. Các phép đo tách khỏi ledger core; mã thực nghiệm được nộp dưới dạng văn bản để tái lập. R10, bonus và held-out chính thức chưa được chấm.
+### Held-out
+
+**CHƯA ĐO**. Kết quả held-out chính thức của v0 và ứng viên đã freeze chưa được cung cấp. Val tăng 15 pp nhưng có bốn hồi quy và CI 90% [0;30] pp, nên chưa đủ cơ sở kết luận về overfit hoặc khả năng tổng quát. Quyết định giữ v0 dựa trên ngưỡng hồi quy đã khóa. Val_b trong S2 là tập đánh giá của thí nghiệm mở rộng, không thay cho held-out chính thức của core.
+
+### Sử dụng AI và kiểm chứng
+
+- Công cụ: OpenAI Codex.
+- Mục đích: phân tích yêu cầu, hỗ trợ triển khai và kiểm chứng vòng cải thiện an toàn.
+- Phạm vi sử dụng: 11 hàm trong năm file starter; diễn giải trace dev; xây dựng lesson core; script S1/S2/S5/S6; tổng hợp báo cáo và bảng từ JSON.
+- Kiểm chứng: chạy test repo nguyên bản và các ca biên bổ sung; đối chiếu CONTRACTS; kiểm lock, hash, lịch sử commit, trace–ledger–cache; chạy lại gate; kiểm rollback smoke 3/3; kiểm bằng chứng riêng của các thí nghiệm mở rộng.
+
+Các lượt kiểm chứng được thực hiện tự động qua Codex. Phần kiểm tra thủ công độc lập chưa được ghi nhận. Lesson core dựa trên issue/source và trace dev, không dùng ứng viên mẫu hoặc đáp án mock/val để chọn câu chữ. Riêng S1 tham khảo cơ chế mock theo STRETCH sau khi core đã freeze; dữ liệu này không được dùng để sửa lesson hoặc chọn lại ứng viên core. Ledger và cache stretch tách khỏi core. Điểm R10, phần mở rộng và held-out chính thức chưa được công bố.

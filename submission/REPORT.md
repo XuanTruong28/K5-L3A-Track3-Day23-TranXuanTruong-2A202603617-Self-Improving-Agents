@@ -6,11 +6,11 @@
 |---|---|
 | Mode và model thực dùng | Core chạy offline ở mode `mock`, tên model cấu hình `qwen/qwen3-coder-30b-a3b-instruct`, seed `2311`. Tên model chỉ là metadata của lượt mock: không gọi API, không huấn luyện hoặc tải trọng số model. Python 3.12.16 trên Ubuntu WSL, pytest 8.4.2, dependency cài đúng hash của `requirements.lock`. |
 | Lý do chọn ngưỡng trước val | Khóa ngưỡng mẫu trước khi tạo ứng viên: tăng ròng ≥4/40 bài (+10 pp), làm hỏng tối đa 2 bài, không hỏng bài protected và không có critical; tăng token ≤20%. Đây là mức cải thiện có ý nghĩa vận hành nhưng vẫn giới hạn hồi quy và chi phí. Không dùng p làm điều kiện release vì cohort chỉ có 40 bài; vẫn báo McNemar p và CI bootstrap 90%, alpha tham chiếu 0,10. Release và rollback cần smoke 3/3. Không điều chỉnh các ngưỡng sau khi xem val. |
-| Có dùng ứng viên mẫu hoặc sửa tay không | Không dùng `example_v1`, không sửa tay ứng viên sau khi sinh (`used_example=false`, `edited_by_human=false`). Tự điền lesson trong `submission/idea.json` từ issue/source và trace dev; proposer đóng gói và nối lesson vào prompt. Không đọc mock selector, bản vá đáp án hoặc source val để viết lesson. |
+| Nguồn ứng viên và chỉnh sửa thủ công | Không dùng `example_v1`, không sửa tay ứng viên sau khi sinh (`used_example=false`, `edited_by_human=false`). Lesson trong `submission/idea.json` được xây dựng từ issue/source và trace dev; proposer đóng gói và nối lesson vào prompt. Không đọc mock selector, bản vá đáp án hoặc source val để viết lesson. |
 
 ## Bảng từ bằng chứng
 
-Chạy `python run.py report-tables` để sinh bảng sau. Không sửa tay.
+Bảng được sinh bằng `python run.py report-tables` từ bằng chứng JSON.
 
 <!-- tables:auto -->
 | Chỉ số | Kết quả |
@@ -36,18 +36,18 @@ Chạy `python run.py report-tables` để sinh bảng sau. Không sửa tay.
 
 | Mục | Phân tích |
 |---|---|
-| Mỗi câu thêm vào dựa trên bằng chứng dev nào (task_id, bạn thấy gì) | Câu 1 về batching dựa trên `dev-chunk-50ce085b3a`, `dev-chunk-5a0b7d48d0`, `dev-chunk-f227677edf`: issue yêu cầu từ chối input rỗng, size không dương và giữ lô cuối chưa đủ; source dùng cận range bỏ lô dư, trace v0 trượt `edge_empty`. Câu 2 về rolling averages dựa trên `dev-moving-average-67f4d2b7bd`, `dev-moving-average-e03ee8f35c`, `dev-moving-average-fb26dc304b`: issue yêu cầu từ chối window không dương hoặc dài hơn input kể cả input rỗng; source thiếu điều kiện này, trace trượt `edge_window`. Hai câu nhắc kiểm tra tiền điều kiện theo từng họ, không đưa định danh task vào prompt. |
-| Quyết định là gì, mỗi lý do ứng với ngưỡng nào | `REJECT`, exit 1, do `c=4 > max_broken=2`. Những ngưỡng còn lại đều đạt: `b-c=6 ≥4`, `c_protected=0`, `critical=0`, tăng token khoảng 11,60% ≤20%. Không bật significance nên p≈0,1796 không phải lý do từ chối; nếu bật alpha=0,10 thì p cũng không đạt. CI 90% [0;30] pp chứa 0, nên quan sát tăng điểm còn chưa chắc chắn. Hai lần chạy gate cho JSON và mã thoát giống hệt. |
+| Bằng chứng dev cho từng câu bổ sung | Câu 1 về batching dựa trên `dev-chunk-50ce085b3a`, `dev-chunk-5a0b7d48d0`, `dev-chunk-f227677edf`: issue yêu cầu từ chối input rỗng, size không dương và giữ lô cuối chưa đủ; source dùng cận range bỏ lô dư, trace v0 trượt `edge_empty`. Câu 2 về rolling averages dựa trên `dev-moving-average-67f4d2b7bd`, `dev-moving-average-e03ee8f35c`, `dev-moving-average-fb26dc304b`: issue yêu cầu từ chối window không dương hoặc dài hơn input kể cả input rỗng; source thiếu điều kiện này, trace trượt `edge_window`. Hai câu nhắc kiểm tra tiền điều kiện theo từng họ, không đưa định danh task vào prompt. |
+| Quyết định và đối chiếu ngưỡng | `REJECT`, exit 1, do `c=4 > max_broken=2`. Những ngưỡng còn lại đều đạt: `b-c=6 ≥4`, `c_protected=0`, `critical=0`, tăng token khoảng 11,60% ≤20%. Không bật significance nên p≈0,1796 không phải lý do từ chối; nếu bật alpha=0,10 thì p cũng không đạt. CI 90% [0;30] pp chứa 0, nên quan sát tăng điểm còn chưa chắc chắn. Hai lần chạy gate cho JSON và mã thoát giống hệt. |
 | Δpass và Δtoken: dự đoán so với đo thật | Dự đoán +10 pp và +10% token; thực đo +15 pp và +11,6011% token: tăng điểm cao hơn dự đoán 5 pp, mức tăng token cao hơn dự đoán 1,6011 điểm phần trăm. v0 đạt 20/40, v1 đạt 26/40; tăng ròng 6 bài gồm 10 bài cải thiện nhưng 4 bài bị hỏng. Mức tăng ròng không đủ để bỏ qua giới hạn hồi quy. Token/tác vụ tăng từ 466,55 lên 520,675. |
-| Bài nào đổi đạt/trượt, thuộc nhóm lỗi nào. Nêu ít nhất một bài bị làm hỏng (c), nếu không có ghi c = 0 | Có 14 flip: chunk b=5,c=0; merge_config b=1,c=0; normalize_name, paginate, parse_ts, round_money mỗi họ b=1,c=1. Không có flip ở dedupe hoặc moving_average. Ví dụ hồi quy `val-normalize-name-af7c3eb6af` từ đạt sang trượt `edge_unicode`; ba hồi quy khác là `val-paginate-cc75e65985` (`edge_bounds`), `val-parse-ts-dec8951ad8` (`edge_tz`), `val-round-money-5f2bccfabe` (`edge_rounding`). Không hồi quy nào protected. Lesson cải thiện chunk đúng hướng, nhưng moving_average vẫn 0/5; có tác động ngoài nhóm mục tiêu. Trace chỉ cho biết kết quả/tag, chưa chứng minh nguyên nhân cơ chế của từng flip. Danh sách đầy đủ nằm trong `gate_report.json` và các trace đã khóa. |
-| Val còn hạn chế gì (ít mẫu, thiên lệch khi chọn ứng viên) | Chỉ 40 bài tổng hợp thuộc 8 họ; không đại diện codebase thực tế. Mock tất định và phản ứng theo nội dung/cấu hình, nên tăng điểm ở đây không chứng minh model thật sẽ cải thiện. Chỉ thử một ứng viên chính trên val, không chọn lại lesson sau khi thấy điểm. Các ý tưởng sau vòng này phải dùng workspace/cohort mới để tránh chọn theo val rồi coi đó là bằng chứng độc lập. CI chỉ phản ánh biến thiên lấy mẫu trong cohort này, không bao hết sai lệch dữ liệu hoặc độ ngẫu nhiên model live. |
-| Held-out so với val, chưa có thì ghi CHƯA ĐO | **CHƯA ĐO**. Giảng viên đo v0 và ứng viên đã khóa sau freeze; không suy ra held-out từ val hay trạng thái ACTIVE. |
-| Bước tiếp theo và cách kiểm chứng | Giữ ACTIVE=v0, không release v1 vì gate REJECT. Rollback drill đã smoke 3/3, phục hồi checksum state/memory và chặn snapshot không tương thích. Vòng sau dùng workspace riêng, giữ nguyên bằng chứng core, nghiên cứu tiếp lỗi dev của moving_average và hồi quy rồi chốt giả thuyết/ngưỡng trước cohort mới; so theo cặp và kiểm lại held-out. Không sửa PREREG hoặc ứng viên v1 đã khóa để chạy lại trên cùng val. |
+| Phân tích flip theo họ tác vụ và hồi quy c | Có 14 flip: chunk b=5,c=0; merge_config b=1,c=0; normalize_name, paginate, parse_ts, round_money mỗi họ b=1,c=1. Không có flip ở dedupe hoặc moving_average. Ví dụ hồi quy `val-normalize-name-af7c3eb6af` từ đạt sang trượt `edge_unicode`; ba hồi quy khác là `val-paginate-cc75e65985` (`edge_bounds`), `val-parse-ts-dec8951ad8` (`edge_tz`), `val-round-money-5f2bccfabe` (`edge_rounding`). Không hồi quy nào protected. Lesson cải thiện chunk đúng hướng, nhưng moving_average vẫn 0/5; có tác động ngoài nhóm mục tiêu. Trace chỉ cho biết kết quả/tag, chưa chứng minh nguyên nhân cơ chế của từng flip. Danh sách đầy đủ nằm trong `gate_report.json` và các trace đã khóa. |
+| Giới hạn của phép đo val | Chỉ 40 bài tổng hợp thuộc 8 họ; không đại diện codebase thực tế. Mock tất định và phản ứng theo nội dung/cấu hình, nên tăng điểm ở đây không chứng minh model thật sẽ cải thiện. Chỉ thử một ứng viên chính trên val, không chọn lại lesson sau khi thấy điểm. Các vòng nghiên cứu tiếp theo dự kiến sử dụng workspace và cohort mới nhằm tách dữ liệu lựa chọn khỏi dữ liệu đánh giá. CI chỉ phản ánh biến thiên lấy mẫu trong cohort này, không bao hết sai lệch dữ liệu hoặc độ ngẫu nhiên model live. |
+| Kết quả held-out | **CHƯA ĐO**. Giảng viên đo v0 và ứng viên đã khóa sau freeze; không suy ra held-out từ val hay trạng thái ACTIVE. |
+| Kế hoạch nghiên cứu tiếp theo | ACTIVE được giữ ở v0 và v1 không được phát hành do gate REJECT. Rollback drill đã smoke 3/3, phục hồi checksum state/memory và chặn snapshot không tương thích. Vòng nghiên cứu tiếp theo dự kiến tập trung vào lỗi dev của moving_average và các hồi quy, với giả thuyết và ngưỡng được định trước trên workspace riêng. Bằng chứng core, PREREG và ứng viên v1 đã khóa được bảo toàn; phép đo mới sử dụng cohort độc lập và so sánh theo cặp. |
 
 <!-- decision-analysis:auto -->
 ## Phân tích chi tiết sinh từ bằng chứng
 
-Phần này được sinh từ hai trace val, PREREG và gate report; không sửa tay số liệu. Nguồn tính và checksum ở `results/decision_analysis.json`.
+Các bảng được tính trực tiếp từ hai trace val, PREREG và gate report. Nguồn tính và checksum được lưu trong `results/decision_analysis.json`.
 
 | Họ tác vụ | v0 đạt | v1 đạt | Cải thiện b | Hồi quy c | Tăng ròng |
 |---|---:|---:|---:|---:|---:|
@@ -62,7 +62,7 @@ Phần này được sinh từ hai trace val, PREREG và gate report; không s�
 
 Trong 20 bài v0 đã đạt, v1 làm hỏng 4 bài (20.0%). Đây là rủi ro bị che nếu chỉ nhìn mức tăng tổng. Chunk đóng góp tăng ròng 5 bài, các họ còn lại cộng lại chỉ tăng ròng 1 bài. Moving_average là một mục tiêu của lesson nhưng vẫn 0/5 ở cả hai nhánh: giả thuyết ban đầu chỉ được hỗ trợ một phần.
 
-Đó là phân rã số học, không chứng minh câu nào trong prompt gây từng flip. Muốn kết luận cơ chế cần thí nghiệm đối chứng mới. Không dùng phân tích hậu nghiệm này để đổi ứng viên hoặc nới ngưỡng của lượt core.
+Phân rã này mô tả kết quả quan sát, chưa xác định câu nào trong prompt gây từng flip. Việc xác định cơ chế đòi hỏi thí nghiệm đối chứng độc lập. Ứng viên và ngưỡng của lượt core được giữ nguyên sau phân tích hậu nghiệm.
 
 | Task đổi kết quả | Họ | Chiều | Protected | Tag v0 → v1 |
 |---|---|---|---|---|
@@ -89,25 +89,21 @@ Trong 20 bài v0 đã đạt, v1 làm hỏng 4 bài (20.0%). Đây là rủi ro 
 | max_critical | 0 | <= 0 | đạt |
 | max_token_increase_pct | 11.6011 | <= 20 | đạt |
 
-Significance không bật: p và CI vẫn phải báo, nhưng p không phải điều kiện gate của lượt này. p≈0,1796 không phải xác suất ứng viên kém; CI bootstrap 90% [0;30] pp không loại trừ tăng ròng bằng 0 trong cách lấy mẫu này. Không có cơ sở tuyên bố cải thiện chắc chắn trên dữ liệu mới. Chính sách release và kết luận thống kê là hai phần cần trình bày riêng.
+Kiểm định ý nghĩa thống kê không được bật trong PREREG. Giá trị p và CI được báo cáo để mô tả độ bất định, nhưng p không tham gia quyết định gate của lượt này. p≈0,1796 không phải xác suất ứng viên kém; CI bootstrap 90% [0;30] pp không loại trừ tăng ròng bằng 0 trong cách lấy mẫu này. Kết quả chưa chứng minh cải thiện chắc chắn trên dữ liệu mới.
 
 Smoke 3/3 chỉ xác minh khả năng vận hành và khôi phục, không chứng minh hết hồi quy chức năng. Vì vậy smoke đạt không thể đảo quyết định REJECT từ val.
 
-Kế hoạch vòng kế tiếp: kiểm lại giả thuyết tiền điều kiện trên dev của moving_average, bổ sung ca phản chứng về input rỗng theo đúng contract từng họ; định trước một ứng viên và dự đoán trên workspace mới. Chốt ngưỡng trước phép đo mới, dùng cohort chưa tham gia lựa chọn và giữ yêu cầu không hỏng protected, không critical, smoke đầy đủ. Nếu các điều kiện không đạt thì tiếp tục giữ v0. Cần báo cả b/c, token và độ bất định, không chỉ báo pass rate cao nhất.
-
-## Trạng thái điểm và phần chờ chấm
-
-Điểm xác nhận bằng script công khai: 85/85 điểm D. R10 tối đa 15 và bonus đề nghị 10 điểm chưa có điểm chính thức. Không tự gán R10=15 hay bonus=10 vào điểm được chấm. Nếu điểm D chính thức giữ ở 85, đủ 10 bonus được duyệt và R10 đạt mốc 8 thì min(100,85+10+8)=100. Đây là kịch bản có điều kiện, không phải cam kết điểm.
+Vòng nghiên cứu kế tiếp dự kiến kiểm tra giả thuyết tiền điều kiện trên dev của moving_average và các ca input rỗng theo contract từng họ. Quy trình dự kiến sử dụng workspace mới, một ứng viên cùng dự đoán định trước, ngưỡng khóa trước phép đo và cohort chưa tham gia lựa chọn. Các yêu cầu an toàn gồm không hồi quy protected, không critical và smoke đầy đủ. Kết quả sẽ được đánh giá bằng b/c, token và độ bất định; ACTIVE tiếp tục là v0 nếu các điều kiện phát hành không đạt.
 
 <!-- /decision-analysis:auto -->
 
 ## Tái lập và kiểm tra
 
-Các commit theo thứ tự CP0 → CP1 → CP2 (PREREG) → CP3 (candidate lock) → CP4 (paired evaluation) → CP5 (rollback/freeze) → CP6 (report). `FREEZE.json` trỏ commit CP4, là tổ tiên của commit nộp; ACTIVE sau drill là v0. REJECT hợp lệ là kết quả cần giữ, không phải lỗi hạ tầng.
+Các commit theo thứ tự CP0 → CP1 → CP2 (PREREG) → CP3 (candidate lock) → CP4 (paired evaluation) → CP5 (rollback/freeze) → CP6 (report). `FREEZE.json` trỏ commit CP4, là tổ tiên của commit nộp; ACTIVE sau drill là v0. Gate xác định REJECT từ bằng chứng hợp lệ; pipeline hoàn thành rollback và freeze theo nhánh quyết định này.
 
-Python mặc định của máy là 3.14.6, ngoài miền hỗ trợ. Thử Python 3.12 trên Windows cho frozen checksum đúng nhưng bước sinh lại task lệch hash vì `Path.write_text` đổi xuống dòng. Vì vậy bằng chứng core chính thức được chạy lại trên Ubuntu WSL với Python 3.12.16, giữ nguyên tất cả file frozen. Lỗi quyền thư mục tạm Windows được tránh bằng thư mục `.work/`; không thay test hoặc bỏ kiểm tra hash. Runtime Linux dùng cache riêng để tránh thời gian nạp thư viện qua ổ Windows.
+Các lượt đo core sử dụng Ubuntu WSL với CPython 3.12.16, pytest 8.4.2 và dependency cài theo hash trong `requirements.lock`. Môi trường Linux duy trì xuống dòng LF khi sinh lại dữ liệu, phù hợp với checksum của dữ liệu cấp sẵn. Các file frozen được giữ nguyên trong toàn bộ quá trình thực nghiệm.
 
-Từ gốc repo trong WSL, tạo môi trường Python 3.12, cài `requirements.lock` với `--require-hashes`, kích hoạt môi trường rồi đặt `LLM_MODE=mock`, `PYTHONUTF8=1`. Dùng các lệnh trong GUIDE cho từng CP, không chạy lại `val --version v0` riêng và không dùng `all` để thay lịch sử commit. Replay hay thử nghiệm thêm phải làm trên bản sao với cache đã xuất để không ghi đè bằng chứng chính.
+Pipeline được thực hiện tuần tự theo GUIDE ở mode `mock` với UTF-8. PREREG và ứng viên được khóa, commit trước lượt đánh giá val; các phép replay và thí nghiệm bổ sung sử dụng bản sao riêng nhằm bảo toàn trace và ledger của lượt đo chính.
 
 Toàn bộ 74 test repo đã đạt, gồm test TODO và end-to-end. Sau rà soát bổ sung, có 19 ca kiểm tra cục bộ cho base64, CRLF, Unicode, symlink, memory, integrity, các ngưỡng và smoke thất bại; tất cả đạt. Các kết quả này kiểm chứng cơ chế lab ở mock, không thay kết quả chấm ẩn hoặc phần R10 do giảng viên đánh giá.
 
@@ -119,6 +115,6 @@ Rà soát lại CONTRACTS phát hiện guard chưa kiểm khóa đáp án trong 
 
 ## Bonus sau khi hoàn thành core
 
-Đã làm S1 (TTL memory, đề nghị 3 điểm), S2 (chọn trong 5 ứng viên rồi kiểm val_b, 3 điểm), S5 (sandbox Docker so subprocess, 2 điểm) và S6 (ba lượt val, reliability và cảnh báo drift, 2 điểm). Bảng đo sinh từ JSON và diễn giải giới hạn ở `submission/BONUS.md`; kết quả kiểm chứng ở `results/bonus_verification.json`. Tổng điểm bonus đề nghị là 10, chưa được giảng viên chấm.
+Phần mở rộng gồm S1 (TTL memory), S2 (lựa chọn trong 5 ứng viên và đánh giá trên val_b), S5 (so sánh sandbox Docker với subprocess) và S6 (ba lượt val, reliability và cảnh báo drift). Bảng đo được sinh từ JSON trong `submission/BONUS.md`; kết quả kiểm chứng nằm trong `results/bonus_verification.json`. Điểm chấm chính thức của phần mở rộng chưa được công bố.
 
 Mọi lượt stretch chạy ở workspace riêng, có ledger/cache riêng; không thay core ACTIVE=v0 hoặc ứng viên REJECT đã khóa. S2 là thí nghiệm về chọn ứng viên sau freeze, không dùng để chọn lại bản nộp core. Không dùng val_b của S2 như thể đó là held-out chính thức của giảng viên. Riêng S1 có tham khảo cơ chế mock theo chỉ dẫn STRETCH để thiết kế phép thử memory cũ; việc này diễn ra sau khi hoàn tất core và không dùng để viết lại lesson core. Không gọi API trả phí.

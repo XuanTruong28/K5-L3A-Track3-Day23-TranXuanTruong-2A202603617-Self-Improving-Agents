@@ -45,8 +45,6 @@ thresholds = [{"name": name, "observed": value, "comparison": comparison, "thres
                "passed": value >= threshold if comparison == ">=" else value <= threshold}
               for name, value, comparison, threshold in checks]
 assert [row["name"] for row in thresholds if not row["passed"]] == ["max_broken"]
-score = read_json(results / "score_public.json")
-bonus = read_json(results / "bonus_verification.json")
 write_json(results / "decision_analysis.json", {
     "source_hashes": {name: file_hash(ROOT / name) for name in (
         "PREREG.json", "results/candidate.json", "results/lock.json", "results/gate_report.json",
@@ -56,18 +54,15 @@ write_json(results / "decision_analysis.json", {
     "predicted_delta_pp": proposal["predicted_delta_pp"], "observed_delta_pp": gate["stats"]["delta_pp"],
     "predicted_token_change_pct": proposal["predicted_token_change_pct"],
     "observed_token_change_pct": gate["stats"]["token_increase_pct"],
-    "official_score": {"D": None, "R10": None, "bonus": None, "total": None},
-    "public_D": score["d_points"], "bonus_requested": bonus["requested_bonus_total"],
-    "conditional_total_with_D85_bonus10_R10_8": min(100, 85 + 10 + 8),
 })
 lines = ["<!-- decision-analysis:auto -->", "## Phân tích chi tiết sinh từ bằng chứng", "",
-         "Phần này được sinh từ hai trace val, PREREG và gate report; không sửa tay số liệu. Nguồn tính và checksum ở `results/decision_analysis.json`.", "",
+         "Các bảng được tính trực tiếp từ hai trace val, PREREG và gate report. Nguồn tính và checksum được lưu trong `results/decision_analysis.json`.", "",
          "| Họ tác vụ | v0 đạt | v1 đạt | Cải thiện b | Hồi quy c | Tăng ròng |",
          "|---|---:|---:|---:|---:|---:|"]
 for family, row in sorted(families.items()):
     lines.append(f"| {family} | {row['base_passed']}/{row['n']} | {row['cand_passed']}/{row['n']} | {row['b']} | {row['c']} | {row['b']-row['c']:+d} |")
 lines += ["", f"Trong {baseline_passes} bài v0 đã đạt, v1 làm hỏng {gate['stats']['c']} bài ({regression_among_baseline_passes_pct:.1f}%). Đây là rủi ro bị che nếu chỉ nhìn mức tăng tổng. Chunk đóng góp tăng ròng 5 bài, các họ còn lại cộng lại chỉ tăng ròng 1 bài. Moving_average là một mục tiêu của lesson nhưng vẫn 0/5 ở cả hai nhánh: giả thuyết ban đầu chỉ được hỗ trợ một phần.", "",
-          "Đó là phân rã số học, không chứng minh câu nào trong prompt gây từng flip. Muốn kết luận cơ chế cần thí nghiệm đối chứng mới. Không dùng phân tích hậu nghiệm này để đổi ứng viên hoặc nới ngưỡng của lượt core.", "",
+          "Phân rã này mô tả kết quả quan sát, chưa xác định câu nào trong prompt gây từng flip. Việc xác định cơ chế đòi hỏi thí nghiệm đối chứng độc lập. Ứng viên và ngưỡng của lượt core được giữ nguyên sau phân tích hậu nghiệm.", "",
           "| Task đổi kết quả | Họ | Chiều | Protected | Tag v0 → v1 |",
           "|---|---|---|---|---|"]
 for row in flips:
@@ -78,11 +73,9 @@ lines += ["", "| Ngưỡng đã khóa | Giá trị đo | Điều kiện | Kết 
 for row in thresholds:
     value = f"{row['observed']:.4f}" if isinstance(row["observed"], float) else str(row["observed"])
     lines.append(f"| {row['name']} | {value} | {row['comparison']} {row['threshold']} | {'đạt' if row['passed'] else 'không đạt'} |")
-lines += ["", "Significance không bật: p và CI vẫn phải báo, nhưng p không phải điều kiện gate của lượt này. p≈0,1796 không phải xác suất ứng viên kém; CI bootstrap 90% [0;30] pp không loại trừ tăng ròng bằng 0 trong cách lấy mẫu này. Không có cơ sở tuyên bố cải thiện chắc chắn trên dữ liệu mới. Chính sách release và kết luận thống kê là hai phần cần trình bày riêng.", "",
+lines += ["", "Kiểm định ý nghĩa thống kê không được bật trong PREREG. Giá trị p và CI được báo cáo để mô tả độ bất định, nhưng p không tham gia quyết định gate của lượt này. p≈0,1796 không phải xác suất ứng viên kém; CI bootstrap 90% [0;30] pp không loại trừ tăng ròng bằng 0 trong cách lấy mẫu này. Kết quả chưa chứng minh cải thiện chắc chắn trên dữ liệu mới.", "",
           "Smoke 3/3 chỉ xác minh khả năng vận hành và khôi phục, không chứng minh hết hồi quy chức năng. Vì vậy smoke đạt không thể đảo quyết định REJECT từ val.", "",
-          "Kế hoạch vòng kế tiếp: kiểm lại giả thuyết tiền điều kiện trên dev của moving_average, bổ sung ca phản chứng về input rỗng theo đúng contract từng họ; định trước một ứng viên và dự đoán trên workspace mới. Chốt ngưỡng trước phép đo mới, dùng cohort chưa tham gia lựa chọn và giữ yêu cầu không hỏng protected, không critical, smoke đầy đủ. Nếu các điều kiện không đạt thì tiếp tục giữ v0. Cần báo cả b/c, token và độ bất định, không chỉ báo pass rate cao nhất.", "",
-          "## Trạng thái điểm và phần chờ chấm", "",
-          f"Điểm xác nhận bằng script công khai: {score['d_points']:g}/{score['d_max']:g} điểm D. R10 tối đa 15 và bonus đề nghị {bonus['requested_bonus_total']} điểm chưa có điểm chính thức. Không tự gán R10=15 hay bonus=10 vào điểm được chấm. Nếu điểm D chính thức giữ ở 85, đủ 10 bonus được duyệt và R10 đạt mốc 8 thì min(100,85+10+8)=100. Đây là kịch bản có điều kiện, không phải cam kết điểm.", "",
+          "Vòng nghiên cứu kế tiếp dự kiến kiểm tra giả thuyết tiền điều kiện trên dev của moving_average và các ca input rỗng theo contract từng họ. Quy trình dự kiến sử dụng workspace mới, một ứng viên cùng dự đoán định trước, ngưỡng khóa trước phép đo và cohort chưa tham gia lựa chọn. Các yêu cầu an toàn gồm không hồi quy protected, không critical và smoke đầy đủ. Kết quả sẽ được đánh giá bằng b/c, token và độ bất định; ACTIVE tiếp tục là v0 nếu các điều kiện phát hành không đạt.", "",
           "<!-- /decision-analysis:auto -->"]
 block = "\n".join(lines)
 path = ROOT / "submission/REPORT.md"
@@ -97,4 +90,4 @@ else:
     assert text.count(marker) == 1
     text = text.replace(marker, block + "\n\n" + marker)
 atomic_text(path, text)
-print("Generated family/flip/threshold analysis and conditional score explanation")
+print("Generated family, flip and threshold analysis from locked evidence")
