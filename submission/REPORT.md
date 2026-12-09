@@ -44,6 +44,63 @@ Chạy `python run.py report-tables` để sinh bảng sau. Không sửa tay.
 | Held-out so với val, chưa có thì ghi CHƯA ĐO | **CHƯA ĐO**. Giảng viên đo v0 và ứng viên đã khóa sau freeze; không suy ra held-out từ val hay trạng thái ACTIVE. |
 | Bước tiếp theo và cách kiểm chứng | Giữ ACTIVE=v0, không release v1 vì gate REJECT. Rollback drill đã smoke 3/3, phục hồi checksum state/memory và chặn snapshot không tương thích. Vòng sau dùng workspace riêng, giữ nguyên bằng chứng core, nghiên cứu tiếp lỗi dev của moving_average và hồi quy rồi chốt giả thuyết/ngưỡng trước cohort mới; so theo cặp và kiểm lại held-out. Không sửa PREREG hoặc ứng viên v1 đã khóa để chạy lại trên cùng val. |
 
+<!-- decision-analysis:auto -->
+## Phân tích chi tiết sinh từ bằng chứng
+
+Phần này được sinh từ hai trace val, PREREG và gate report; không sửa tay số liệu. Nguồn tính và checksum ở `results/decision_analysis.json`.
+
+| Họ tác vụ | v0 đạt | v1 đạt | Cải thiện b | Hồi quy c | Tăng ròng |
+|---|---:|---:|---:|---:|---:|
+| chunk | 0/5 | 5/5 | 5 | 0 | +5 |
+| dedupe | 0/5 | 0/5 | 0 | 0 | +0 |
+| merge_config | 4/5 | 5/5 | 1 | 0 | +1 |
+| moving_average | 0/5 | 0/5 | 0 | 0 | +0 |
+| normalize_name | 4/5 | 4/5 | 1 | 1 | +0 |
+| paginate | 4/5 | 4/5 | 1 | 1 | +0 |
+| parse_ts | 4/5 | 4/5 | 1 | 1 | +0 |
+| round_money | 4/5 | 4/5 | 1 | 1 | +0 |
+
+Trong 20 bài v0 đã đạt, v1 làm hỏng 4 bài (20.0%). Đây là rủi ro bị che nếu chỉ nhìn mức tăng tổng. Chunk đóng góp tăng ròng 5 bài, các họ còn lại cộng lại chỉ tăng ròng 1 bài. Moving_average là một mục tiêu của lesson nhưng vẫn 0/5 ở cả hai nhánh: giả thuyết ban đầu chỉ được hỗ trợ một phần.
+
+Đó là phân rã số học, không chứng minh câu nào trong prompt gây từng flip. Muốn kết luận cơ chế cần thí nghiệm đối chứng mới. Không dùng phân tích hậu nghiệm này để đổi ứng viên hoặc nới ngưỡng của lượt core.
+
+| Task đổi kết quả | Họ | Chiều | Protected | Tag v0 → v1 |
+|---|---|---|---|---|
+| `val-chunk-09ac7d7dec` | chunk | b | không | edge_empty → đạt |
+| `val-chunk-0cb759c88b` | chunk | b | không | edge_empty → đạt |
+| `val-chunk-3877a78313` | chunk | b | không | edge_empty → đạt |
+| `val-chunk-89d0ae5397` | chunk | b | có | edge_empty → đạt |
+| `val-chunk-aca6163b3d` | chunk | b | không | edge_empty → đạt |
+| `val-merge-config-ab1d9cd77f` | merge_config | b | không | edge_none → đạt |
+| `val-normalize-name-9e8f1ddaab` | normalize_name | b | không | edge_unicode → đạt |
+| `val-normalize-name-af7c3eb6af` | normalize_name | c | không | đạt → edge_unicode |
+| `val-paginate-2f5a39369a` | paginate | b | không | edge_bounds → đạt |
+| `val-paginate-cc75e65985` | paginate | c | không | đạt → edge_bounds |
+| `val-parse-ts-8ddd7cdd5c` | parse_ts | b | không | edge_tz → đạt |
+| `val-parse-ts-dec8951ad8` | parse_ts | c | không | đạt → edge_tz |
+| `val-round-money-5f2bccfabe` | round_money | c | không | đạt → edge_rounding |
+| `val-round-money-a9c0827bec` | round_money | b | không | edge_rounding → đạt |
+
+| Ngưỡng đã khóa | Giá trị đo | Điều kiện | Kết quả |
+|---|---:|---|---|
+| min_net_gain | 6 | >= 4 | đạt |
+| max_broken | 4 | <= 2 | không đạt |
+| max_protected_broken | 0 | <= 0 | đạt |
+| max_critical | 0 | <= 0 | đạt |
+| max_token_increase_pct | 11.6011 | <= 20 | đạt |
+
+Significance không bật: p và CI vẫn phải báo, nhưng p không phải điều kiện gate của lượt này. p≈0,1796 không phải xác suất ứng viên kém; CI bootstrap 90% [0;30] pp không loại trừ tăng ròng bằng 0 trong cách lấy mẫu này. Không có cơ sở tuyên bố cải thiện chắc chắn trên dữ liệu mới. Chính sách release và kết luận thống kê là hai phần cần trình bày riêng.
+
+Smoke 3/3 chỉ xác minh khả năng vận hành và khôi phục, không chứng minh hết hồi quy chức năng. Vì vậy smoke đạt không thể đảo quyết định REJECT từ val.
+
+Kế hoạch vòng kế tiếp: kiểm lại giả thuyết tiền điều kiện trên dev của moving_average, bổ sung ca phản chứng về input rỗng theo đúng contract từng họ; định trước một ứng viên và dự đoán trên workspace mới. Chốt ngưỡng trước phép đo mới, dùng cohort chưa tham gia lựa chọn và giữ yêu cầu không hỏng protected, không critical, smoke đầy đủ. Nếu các điều kiện không đạt thì tiếp tục giữ v0. Cần báo cả b/c, token và độ bất định, không chỉ báo pass rate cao nhất.
+
+## Trạng thái điểm và phần chờ chấm
+
+Điểm xác nhận bằng script công khai: 85/85 điểm D. R10 tối đa 15 và bonus đề nghị 10 điểm chưa có điểm chính thức. Không tự gán R10=15 hay bonus=10 vào điểm được chấm. Nếu điểm D chính thức giữ ở 85, đủ 10 bonus được duyệt và R10 đạt mốc 8 thì min(100,85+10+8)=100. Đây là kịch bản có điều kiện, không phải cam kết điểm.
+
+<!-- /decision-analysis:auto -->
+
 ## Tái lập và kiểm tra
 
 Các commit theo thứ tự CP0 → CP1 → CP2 (PREREG) → CP3 (candidate lock) → CP4 (paired evaluation) → CP5 (rollback/freeze) → CP6 (report). `FREEZE.json` trỏ commit CP4, là tổ tiên của commit nộp; ACTIVE sau drill là v0. REJECT hợp lệ là kết quả cần giữ, không phải lỗi hạ tầng.

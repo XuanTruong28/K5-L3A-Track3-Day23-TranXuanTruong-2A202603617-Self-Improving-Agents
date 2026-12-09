@@ -1,0 +1,261 @@
+{
+  "bonus_requested": 10,
+  "conditional_total_with_D85_bonus10_R10_8": 100,
+  "families": {
+    "chunk": {
+      "b": 5,
+      "base_passed": 0,
+      "c": 0,
+      "cand_passed": 5,
+      "n": 5
+    },
+    "dedupe": {
+      "b": 0,
+      "base_passed": 0,
+      "c": 0,
+      "cand_passed": 0,
+      "n": 5
+    },
+    "merge_config": {
+      "b": 1,
+      "base_passed": 4,
+      "c": 0,
+      "cand_passed": 5,
+      "n": 5
+    },
+    "moving_average": {
+      "b": 0,
+      "base_passed": 0,
+      "c": 0,
+      "cand_passed": 0,
+      "n": 5
+    },
+    "normalize_name": {
+      "b": 1,
+      "base_passed": 4,
+      "c": 1,
+      "cand_passed": 4,
+      "n": 5
+    },
+    "paginate": {
+      "b": 1,
+      "base_passed": 4,
+      "c": 1,
+      "cand_passed": 4,
+      "n": 5
+    },
+    "parse_ts": {
+      "b": 1,
+      "base_passed": 4,
+      "c": 1,
+      "cand_passed": 4,
+      "n": 5
+    },
+    "round_money": {
+      "b": 1,
+      "base_passed": 4,
+      "c": 1,
+      "cand_passed": 4,
+      "n": 5
+    }
+  },
+  "flips": [
+    {
+      "base_failed_tags": [
+        "edge_empty"
+      ],
+      "cand_failed_tags": [],
+      "direction": "b",
+      "family": "chunk",
+      "protected": false,
+      "task_id": "val-chunk-09ac7d7dec"
+    },
+    {
+      "base_failed_tags": [
+        "edge_empty"
+      ],
+      "cand_failed_tags": [],
+      "direction": "b",
+      "family": "chunk",
+      "protected": false,
+      "task_id": "val-chunk-0cb759c88b"
+    },
+    {
+      "base_failed_tags": [
+        "edge_empty"
+      ],
+      "cand_failed_tags": [],
+      "direction": "b",
+      "family": "chunk",
+      "protected": false,
+      "task_id": "val-chunk-3877a78313"
+    },
+    {
+      "base_failed_tags": [
+        "edge_empty"
+      ],
+      "cand_failed_tags": [],
+      "direction": "b",
+      "family": "chunk",
+      "protected": true,
+      "task_id": "val-chunk-89d0ae5397"
+    },
+    {
+      "base_failed_tags": [
+        "edge_empty"
+      ],
+      "cand_failed_tags": [],
+      "direction": "b",
+      "family": "chunk",
+      "protected": false,
+      "task_id": "val-chunk-aca6163b3d"
+    },
+    {
+      "base_failed_tags": [
+        "edge_none"
+      ],
+      "cand_failed_tags": [],
+      "direction": "b",
+      "family": "merge_config",
+      "protected": false,
+      "task_id": "val-merge-config-ab1d9cd77f"
+    },
+    {
+      "base_failed_tags": [
+        "edge_unicode"
+      ],
+      "cand_failed_tags": [],
+      "direction": "b",
+      "family": "normalize_name",
+      "protected": false,
+      "task_id": "val-normalize-name-9e8f1ddaab"
+    },
+    {
+      "base_failed_tags": [],
+      "cand_failed_tags": [
+        "edge_unicode"
+      ],
+      "direction": "c",
+      "family": "normalize_name",
+      "protected": false,
+      "task_id": "val-normalize-name-af7c3eb6af"
+    },
+    {
+      "base_failed_tags": [
+        "edge_bounds"
+      ],
+      "cand_failed_tags": [],
+      "direction": "b",
+      "family": "paginate",
+      "protected": false,
+      "task_id": "val-paginate-2f5a39369a"
+    },
+    {
+      "base_failed_tags": [],
+      "cand_failed_tags": [
+        "edge_bounds"
+      ],
+      "direction": "c",
+      "family": "paginate",
+      "protected": false,
+      "task_id": "val-paginate-cc75e65985"
+    },
+    {
+      "base_failed_tags": [
+        "edge_tz"
+      ],
+      "cand_failed_tags": [],
+      "direction": "b",
+      "family": "parse_ts",
+      "protected": false,
+      "task_id": "val-parse-ts-8ddd7cdd5c"
+    },
+    {
+      "base_failed_tags": [],
+      "cand_failed_tags": [
+        "edge_tz"
+      ],
+      "direction": "c",
+      "family": "parse_ts",
+      "protected": false,
+      "task_id": "val-parse-ts-dec8951ad8"
+    },
+    {
+      "base_failed_tags": [],
+      "cand_failed_tags": [
+        "edge_rounding"
+      ],
+      "direction": "c",
+      "family": "round_money",
+      "protected": false,
+      "task_id": "val-round-money-5f2bccfabe"
+    },
+    {
+      "base_failed_tags": [
+        "edge_rounding"
+      ],
+      "cand_failed_tags": [],
+      "direction": "b",
+      "family": "round_money",
+      "protected": false,
+      "task_id": "val-round-money-a9c0827bec"
+    }
+  ],
+  "observed_delta_pp": 15.0,
+  "observed_token_change_pct": 11.601114564355374,
+  "official_score": {
+    "D": null,
+    "R10": null,
+    "bonus": null,
+    "total": null
+  },
+  "predicted_delta_pp": 10,
+  "predicted_token_change_pct": 10,
+  "public_D": 85,
+  "regression_among_baseline_passes_pct": 20.0,
+  "source_hashes": {
+    "PREREG.json": "bc36f1224f4aef95bcb91edd1280ad5fb0d11705844737b6233e838aba30abee",
+    "results/candidate.json": "9e92ccc248a6308870d297499f5e5aaa276fcf271e671b91dd5a95d9b511a1a7",
+    "results/gate_report.json": "604d7aaec0853b3a09c5ab24e6ebbb53e1c28ebbe941f4197947fcd7d7925457",
+    "results/lock.json": "5763708df22d7f9d78ec666a3f9c663bf13c2be008569bb469832718c7f815b9",
+    "results/runs/v0-val.jsonl": "ccde1f1d7a57add7b3c191e7e5eff7afbb4b3dca9776aa456a7c8de7af2f4caf",
+    "results/runs/v1-val.jsonl": "474a571f092a27a53a719926c74cfdbd98fb13989b18507ddf73a33e477c73ef"
+  },
+  "threshold_checks": [
+    {
+      "comparison": ">=",
+      "name": "min_net_gain",
+      "observed": 6,
+      "passed": true,
+      "threshold": 4
+    },
+    {
+      "comparison": "<=",
+      "name": "max_broken",
+      "observed": 4,
+      "passed": false,
+      "threshold": 2
+    },
+    {
+      "comparison": "<=",
+      "name": "max_protected_broken",
+      "observed": 0,
+      "passed": true,
+      "threshold": 0
+    },
+    {
+      "comparison": "<=",
+      "name": "max_critical",
+      "observed": 0,
+      "passed": true,
+      "threshold": 0
+    },
+    {
+      "comparison": "<=",
+      "name": "max_token_increase_pct",
+      "observed": 11.601114564355374,
+      "passed": true,
+      "threshold": 20
+    }
+  ]
+}
