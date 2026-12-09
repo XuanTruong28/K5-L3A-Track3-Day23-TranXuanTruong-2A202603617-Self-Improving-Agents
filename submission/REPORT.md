@@ -5,7 +5,7 @@
 | Mục | Ghi nhận |
 |---|---|
 | Mode và model thực dùng | _(điền)_ |
-| Lý do chọn ngưỡng trước val | _(điền)_ |
+| Lý do chọn ngưỡng trước val | Khóa ngưỡng mẫu trước khi tạo ứng viên: tăng ròng ≥4/40 bài (+10 pp), làm hỏng tối đa 2 bài, không hỏng bài protected và không có critical; tăng token ≤20%. Đây là mức cải thiện có ý nghĩa vận hành nhưng vẫn giới hạn hồi quy và chi phí. Không dùng p làm điều kiện release vì cohort chỉ có 40 bài; vẫn báo McNemar p và CI bootstrap 90%, alpha tham chiếu 0,10. Release và rollback cần smoke 3/3. Không điều chỉnh các ngưỡng sau khi xem val. |
 | Có dùng ứng viên mẫu hoặc sửa tay không | _(điền)_ |
 
 ## Bảng từ bằng chứng
