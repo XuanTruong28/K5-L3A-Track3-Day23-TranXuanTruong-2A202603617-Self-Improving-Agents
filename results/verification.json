@@ -1,0 +1,28 @@
+{
+  "active": "v0",
+  "cache_entries": 104,
+  "cost_usd": "0",
+  "frozen_violations": [],
+  "gate": "REJECT",
+  "history_order_verified": true,
+  "implementation_files": 5,
+  "ledger_calls": 104,
+  "locked_artifacts_unchanged": true,
+  "public_d_points": 85,
+  "replay_tasks": 100,
+  "secret_paths": [],
+  "status": "PASSED",
+  "tests": {
+    "additional_edges": {
+      "failed": 0,
+      "passed": 15,
+      "skipped": 0
+    },
+    "repository": {
+      "failed": 0,
+      "passed": 74,
+      "skipped": 0
+    }
+  },
+  "todo_functions_implemented": 11
+}

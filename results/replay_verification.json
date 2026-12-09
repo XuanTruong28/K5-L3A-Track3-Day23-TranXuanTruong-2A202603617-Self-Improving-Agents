@@ -1,0 +1,25 @@
+{
+  "calls": 100,
+  "checks": {
+    "v0-dev": {
+      "matching_outcomes": true,
+      "tasks": 20,
+      "tokens": 0
+    },
+    "v0-val": {
+      "matching_outcomes": true,
+      "tasks": 40,
+      "tokens": 0
+    },
+    "v1-val": {
+      "matching_outcomes": true,
+      "tasks": 40,
+      "tokens": 0
+    }
+  },
+  "cost_usd": "0",
+  "isolated_workspace": true,
+  "mode": "replay",
+  "original_evidence_unchanged": true,
+  "tokens": 0
+}
